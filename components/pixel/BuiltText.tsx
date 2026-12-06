@@ -19,6 +19,7 @@ export function BuiltText({
   as: Tag = "h2",
   className = "",
   crew,
+  budget,
   aboveFold = false,
 }: {
   /** Já visível ao carregar: esconde desde o HTML, com o fallback de 3,5 s do hero. */
@@ -29,6 +30,8 @@ export function BuiltText({
   as?: ElementType;
   className?: string;
   crew?: number;
+  /** Prazo (s) para terminar; sobrepõe o padrão. */
+  budget?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   // Título de seção: equipe cheia e prazo curto, para não ficar pela metade
@@ -37,7 +40,7 @@ export function BuiltText({
     kind: "text",
     id,
     crew: crew ?? (aboveFold ? undefined : SECTION_CREW),
-    budget: aboveFold ? undefined : SECTION_BUDGET,
+    budget: budget ?? (aboveFold ? undefined : SECTION_BUDGET),
     threshold: 0.6,
   });
   const words = text.toUpperCase().split(" ");

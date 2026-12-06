@@ -33,19 +33,19 @@ const COPY = {
 };
 
 const INTRO_KEY = "hero-intro-seen";
-const LOADING_MS = 800;
-const READY_MS = 140;
+const LOADING_MS = 400;
+const READY_MS = 80;
 // Em segundos após o carregador. Frase, Hoje, botão e links têm equipes escalonadas.
 const BUILD_TIMING = {
   desktop: {
-    name: 1.72,
-    copy: [[0.54, 2.17], [1.76, 2.42], [1.96, 2.76], [2.58, 3.16]],
-    limit: 4.7,
+    name: 1.0,
+    copy: [[0.3, 1.3], [1.0, 1.5], [1.15, 1.7], [1.5, 1.95]],
+    limit: 2.8,
   },
   mobile: {
-    name: 2.57,
-    copy: [[0.68, 2.78], [2.46, 3.43], [3.03, 4.06], [3.87, 4.56]],
-    limit: 5.8,
+    name: 1.4,
+    copy: [[0.4, 1.7], [1.4, 2.0], [1.7, 2.35], [2.1, 2.6]],
+    limit: 3.4,
   },
 } as const;
 

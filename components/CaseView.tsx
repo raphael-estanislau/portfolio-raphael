@@ -63,6 +63,8 @@ function CaseHeadline({
           <BuiltText
             as="p"
             aboveFold
+            crew={8}
+            budget={1.2}
             id={`case-headline-before-${slug}-${lang}`}
             text={headline.before}
             className={`${HEADLINE_NUM} text-dim`}
@@ -80,6 +82,8 @@ function CaseHeadline({
           <BuiltText
             as="p"
             aboveFold
+            crew={8}
+            budget={1.2}
             id={`case-headline-after-${slug}-${lang}`}
             text={headline.after}
             className={`${HEADLINE_NUM} metric`}
