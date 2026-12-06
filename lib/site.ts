@@ -1,4 +1,4 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://raphael-estanislau.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://raphaelestanislau.dev";
 
 export const SITE_NAME = "Raphael Estanislau";
