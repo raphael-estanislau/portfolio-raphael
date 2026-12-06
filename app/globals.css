@@ -2,49 +2,475 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Fundação "tudo é feito de blocos" ─────────────────────────────
+   Todas as cores moram aqui. O canvas dos agentes lê estas mesmas
+   variáveis (components/pixel/palette.ts).
+   Regra de cor: laranja = agentes e destaque (botão, link, balão, foco).
+   Verde = só dado (grafo, gráficos, métricas). */
 :root {
   color-scheme: dark;
+
+  --bg: #0c0d0b;
+  --fg: #eceee6;
+  --muted: #9a9f92;
+  --dim: #62665c;
+  --card: #1a1c18;
+  --line: #2a2d27;
+  --line-strong: #3e4238;
+
+  /* Destaque: links, botão principal, foco. Laranja do Claude. */
+  --accent: #d97757;
+  --accent-ink: #0c0d0b;
+  /* Sombra sólida do botão principal */
+  --accent-deep: #7a3b27;
+
+  /* Agentes */
+  --agent: #d97757;
+  --agent-leg: #f2c2ae;
+  --agent-eye: #0c0d0b;
+
+  /* Dado: rampa de verdes do grafo, dos gráficos e das métricas */
+  --block-0: #161a15;
+  --block-1: #0e4429;
+  --block-2: #006d32;
+  --block-3: #26a641;
+  --block-4: #39d353;
+  --data: #39d353;
+
+  --shadow-pixel: 4px 4px 0 0 var(--line-strong);
+  --col: 1120px;
 }
 
 html {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-void text-text2;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-pixel), ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  /* Fonte pixel: sem suavização extra para os degraus ficarem nítidos */
+  -webkit-font-smoothing: none;
+  font-smooth: never;
 }
 
 ::selection {
-  background: #f3f5f9;
-  color: #08090c;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
-  outline: 2px solid #a8c7e8;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
+/* ── Layout ───────────────────────────────────────────────────── */
+.col {
+  --gutter: 1.25rem;
+  width: 100%;
+  max-width: calc(var(--col) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@media (min-width: 768px) {
+  .col {
+    --gutter: 2rem;
+  }
+}
+
+/* Nome do hero: ~72px no desktop (a altura de caixa-alta da Silkscreen é
+   5/8 do corpo, ~45px, a mesma de uma fonte comum de 64px), 36px no celular.
+   10vw garante que "ESTANISLAU" cabe na coluna em 360px. */
+.hero-name {
+  font-size: clamp(36px, 10vw, 72px);
+  line-height: 1.12;
+}
+
+/* Frase do hero */
+.hero-lead {
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-intro-new [data-hero-intro="initial"] :is(.hero-name, [data-hero-part], .hero-intro-floor) {
+    visibility: hidden;
+    animation: reveal-fallback 0s linear 4.5s forwards;
+  }
+  [data-hero-intro="loading"] :is(.hero-name, [data-hero-part], .hero-intro-floor),
+  [data-hero-intro="building"] :is(.hero-name:not(.is-built), [data-hero-part]:not([data-hero-built])) {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-lead {
+    font-size: 24px;
+    line-height: 40px;
+  }
+}
+
+/* ── Links e botões ───────────────────────────────────────────── */
+.link-u {
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--accent);
+  transition: color 0.1s steps(2);
+}
+.link-u:hover {
+  color: var(--accent);
+}
+
+.btn-pixel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.75em 1.25em;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 4px 4px 0 0 var(--accent-deep);
+  line-height: 1;
+  transition:
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2);
+}
+.btn-pixel:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--accent-deep);
+}
+.btn-pixel:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 0 var(--accent-deep);
+}
+.btn-pixel.is-ghost {
+  background: var(--card);
+  color: var(--fg);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-pixel);
+}
+.btn-pixel.is-ghost:hover {
+  box-shadow: 2px 2px 0 0 var(--line-strong);
+}
+
+.card-pixel {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pixel);
+}
+
+/* ── Agentes ──────────────────────────────────────────────────── */
+.pixel-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* ── Fundo de pontos ──────────────────────────────────────────────
+   Grade fixa à tela, atrás de tudo (z -1; o fundo do body pinta antes).
+   A grade base é este SVG repetido: ponto quadrado de 2px no centro de
+   cada célula de 24px. O canvas (components/DotField.tsx) só desenha o
+   brilho verde perto do mouse, alinhado a esta mesma grade.
+   100vw/100vh batem com innerWidth/innerHeight usados no canvas. */
+.dot-field {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%231e211b'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+  background-repeat: repeat;
+}
+
+/* Chão feito de traços, onde um agente patrulha */
+.floor {
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line-strong) 0 12px,
+    transparent 12px 20px
+  );
+}
+
+/* ── Montagem ─────────────────────────────────────────────────────
+   O elemento nasce no DOM (leitores de tela e sem JS veem tudo) e só
+   some quando o JS confirma que vai animar. Se o motor não assumir a
+   obra em 3,5 s (data-building), o texto aparece sozinho. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .build-pending {
+    visibility: hidden;
+  }
+  .js .build-pending:not([data-building]) {
+    animation: reveal-fallback 0s linear 3.5s forwards;
+  }
+}
+/* Obras abaixo da dobra (títulos, artes): só somem quando o motor está
+   de pé (`pixel-on`, posto pelo PixelProvider). Sem JS ou sem motor,
+   ficam visíveis. Sem timer de fallback: a obra pode começar bem depois
+   do carregamento, quando a pessoa rola até ela. */
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-on .build-wait {
+    visibility: hidden;
+  }
+}
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Letra assentada: cai 0,125em e quica */
+@keyframes settle {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(0.125em);
+  }
+  75% {
+    transform: translateY(-0.03em);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.is-built .glyph {
+  display: inline-block;
+  animation: settle 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.glyph {
+  display: inline-block;
+}
+
+@keyframes round-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.round-in {
+  animation: round-in 0.4s steps(4) both;
+}
+
+@keyframes pixel-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.terminal-prompt:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.terminal-prompt .cursor-blink {
+  visibility: hidden;
+}
+.terminal-prompt:focus-within .cursor-blink {
+  visibility: visible;
+  animation: pixel-blink 1s steps(1) infinite;
+}
+
+/* Ficha do jogador: abre da esquerda para a direita */
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .unroll-wait {
+    clip-path: inset(0 100% 0 0);
+  }
+  .js .unroll-go {
+    animation: unroll 0.7s steps(14) both;
+  }
+}
+
+/* Linha de terminal surgindo */
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.line-in {
+  animation: line-in 0.18s steps(3) both;
+}
+
+/* Painel surgindo (toast, rodapé) */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.panel-in {
+  animation: panel-in 0.24s steps(4) both;
+}
+
+/* ── Leitura ──────────────────────────────────────────────────────
+   Silkscreen fica para títulos e rótulos. Texto longo vai numa
+   monospace legível, em caixa normal. */
+.read {
+  font-family: var(--font-read), ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: none;
+  letter-spacing: 0;
+  -webkit-font-smoothing: auto;
+  font-smooth: auto;
+}
+
+/* Rótulo pequeno em pixel */
+.tag-pixel {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Chip quadrado */
+.chip-pixel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  padding: 0.3em 0.6em;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+a.chip-pixel:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* Métrica de dado: sempre verde */
+.metric {
+  color: var(--data);
+}
+
+.block-bar {
+  width: min(15rem, calc(100vw - 2.5rem));
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.block-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+.block-bar-track {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid var(--line-strong);
+  background: var(--bg);
+}
+.block-bar-track > span {
+  aspect-ratio: 1;
+  background: var(--line);
+}
+.block-bar-track > [data-filled="true"] {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-bar-track[data-complete="true"] > span {
+    animation: block-bar-flash 60ms steps(1, end) 2;
+  }
+}
+@keyframes block-bar-flash {
+  0% { opacity: 0.25; }
+  50%, 100% { opacity: 1; }
+}
+
+/* Moldura das prévias de projeto */
+.preview-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+.project-index-preview {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: min(20rem, calc(100vw - 2rem));
+  pointer-events: none;
+  box-shadow: var(--shadow-pixel);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-index-preview {
+    display: block;
+  }
+}
+
+/* Grafo de contribuições */
+.gh-cell {
+  width: var(--cell);
+  height: var(--cell);
+  background: var(--block-0);
+}
+.gh-built .gh-cell[data-l="1"] { background: var(--block-1); }
+.gh-built .gh-cell[data-l="2"] { background: var(--block-2); }
+.gh-built .gh-cell[data-l="3"] { background: var(--block-3); }
+.gh-built .gh-cell[data-l="4"] { background: var(--block-4); }
+
+/* Terminal */
+.term {
+  background: #0f110e;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pixel);
+}
+
+/* ── Herdado das páginas de caso (app/projetos/*) ─────────────────
+   Utilitários ainda usados pelos mockups. */
+.squared,
+.squared * {
+  border-radius: 0 !important;
+}
 .tnum {
   font-variant-numeric: tabular-nums lining-nums;
 }
-
-/* Metade itálica dos títulos. Serifa alta em corpo grande pede
-   tracking negativo e um respiro à esquerda por causa da inclinação. */
 .serif-em {
-  @apply font-display italic font-normal;
-  letter-spacing: -0.01em;
-  padding-right: 0.06em;
+  color: var(--accent);
+  font-style: normal;
 }
-
 .display {
-  @apply font-sans font-semibold tracking-tightest;
-  line-height: 1.02;
+  line-height: 1.1;
 }
-
-/* Logos de stack em monocromático: um sistema, não um mosaico de marcas. */
 .logo-mono {
   filter: grayscale(1) brightness(0) invert(1);
   opacity: 0.55;
@@ -54,41 +480,16 @@ body {
 .logo-mono:hover {
   opacity: 0.95;
 }
-
 .prose-ed p + p {
   margin-top: 1.15em;
 }
-
-/* Vinheta suave no topo das seções escuras, sem virar gradiente decorativo. */
 .hairline {
-  background: linear-gradient(90deg, transparent, #2a3040 18%, #2a3040 82%, transparent);
+  background: var(--line-strong);
 }
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #2a3040 transparent;
-}
-*::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-*::-webkit-scrollbar-thumb {
-  background: #2a3040;
-  border: 3px solid #08090c;
-  border-radius: 9999px;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: #4a505d;
-}
-
-/* Escalonamento da abertura, que anima na carga e não no scroll. */
 .animate-delay-1 { animation-delay: 0.08s; }
 .animate-delay-2 { animation-delay: 0.16s; }
 .animate-delay-3 { animation-delay: 0.24s; }
 .animate-delay-4 { animation-delay: 0.32s; }
-
-/* Entrada por scroll. Escondida apenas quando o JavaScript confirma que vai
-   animar: a regra fica sob .js, que o script inline do layout adiciona. */
 .js .reveal {
   opacity: 0;
   transform: translateY(22px);
@@ -101,6 +502,19 @@ body {
   opacity: 1;
   transform: none;
   will-change: auto;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid var(--bg);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,89 +7,116 @@ import { useLang } from "@/components/LanguageProvider";
 import { PROFILE } from "@/lib/content";
 
 /**
- * Nav flutuante em pílula, fixa no topo e centrada.
+ * Nav no estilo "blocos": nome à esquerda, links à direita, sem pílula nem
+ * blur. Fica no fluxo da página (não é fixa), como na referência.
  *
- * Ela encolhe ao rolar em vez de sumir: o site tem páginas de caso longas e
- * perder a saída para os projetos no meio de um estudo de caso é pior do que
- * gastar 56 px de topo.
+ * Âncoras apontam para as seções da home (#projetos, #sobre, #contato).
+ * De uma página de caso, o "/#" volta para a home e rola até a seção.
  */
 export function Nav() {
-  const { t, lang, toggle } = useLang();
+  const { t, lang, setLang } = useLang();
   const pathname = usePathname();
-  const onHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
+  // Fecha o menu ao trocar de rota e com Esc
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  const links = onHome
-    ? [
-        { href: "#projetos", label: t.nav.work },
-        { href: "#principio", label: t.nav.principle },
-        { href: "#sobre", label: t.nav.about },
-      ]
-    : [
-        { href: "/", label: t.nav.home },
-        { href: "/projetos", label: t.nav.work },
-      ];
+  const links = [
+    { href: "/#projetos", label: t.nav.work },
+    { href: "/#sobre", label: t.nav.about },
+    { href: "/#contato", label: t.nav.contact },
+  ];
+
+  const langSwitch = (
+    <div className="flex items-center gap-1 text-[14px] lg:text-[16px]" role="group" aria-label={t.a11y.langToggle}>
+      {(["pt", "en"] as const).map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLang(l)}
+          aria-pressed={lang === l}
+          className={`px-1.5 py-0.5 ${
+            lang === l ? "bg-fg text-bg" : "text-muted hover:text-fg"
+          }`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-3 sm:pt-5">
-      <nav
-        aria-label={t.a11y.mainNav}
-        className={`pointer-events-auto flex items-center gap-1 rounded-full border border-line2/70 bg-ink/80 p-1.5 backdrop-blur-xl transition-all duration-300 ${
-          scrolled ? "shadow-[0_8px_30px_rgba(0,0,0,0.5)]" : ""
-        }`}
-      >
-        {/* Monograma */}
+    <header className="relative z-50">
+      <nav aria-label={t.a11y.mainNav} className="col flex items-center justify-between gap-4 py-6 md:gap-6 lg:py-8">
         <Link
           href="/"
-          aria-label={PROFILE.name}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line2 bg-card font-display text-[0.95rem] italic text-text transition-colors hover:border-text3"
+          className="whitespace-nowrap text-[15px] text-fg hover:text-accent sm:text-[16px] lg:text-[18px]"
+          onClick={() => setOpen(false)}
         >
-          re
+          {PROFILE.name}
         </Link>
 
-        {/* Em telas estreitas a pílula guarda só o primeiro link: com os três,
-            ela estoura a largura de 390 px e quebra a linha. */}
-        <ul className="flex items-center">
-          {links.map((link, i) => (
-            <li key={link.href} className={i === 0 ? "" : "hidden sm:block"}>
-              <Link
-                href={link.href}
-                className="block rounded-full px-3 py-1.5 text-[0.82rem] text-text3 transition-colors hover:bg-card2 hover:text-text sm:px-3.5"
-              >
-                {link.label}
-              </Link>
+        <div className="hidden items-center gap-5 text-[14px] md:flex lg:gap-8 lg:text-[16px]">
+          <ul className="flex items-center gap-5 lg:gap-8">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="text-muted hover:text-fg">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a href={PROFILE.github} target="_blank" rel="noreferrer" className="text-muted hover:text-fg">
+                GitHub <span aria-hidden>↗</span>
+              </a>
             </li>
-          ))}
-        </ul>
-
-        <span aria-hidden className="mx-0.5 h-4 w-px bg-line2" />
+          </ul>
+          <span aria-hidden className="h-4 w-px bg-line2" />
+          {langSwitch}
+        </div>
 
         <button
           type="button"
-          onClick={toggle}
-          aria-label={t.a11y.langToggle}
-          className="rounded-full px-2.5 py-1.5 font-mono text-2xs uppercase tracking-widest2 text-text3 transition-colors hover:bg-card2 hover:text-text"
+          className="btn-pixel is-ghost shrink-0 text-[13px] md:hidden"
+          aria-expanded={open}
+          aria-controls="menu-mobile"
+          onClick={() => setOpen((o) => !o)}
         >
-          {lang === "pt" ? "pt" : "en"}
+          {open ? (lang === "pt" ? "Fechar" : "Close") : "Menu"}
         </button>
-
-        <a
-          href={`mailto:${PROFILE.email}`}
-          className="flex items-center gap-1 whitespace-nowrap rounded-full bg-text px-3 py-1.5 text-[0.8rem] font-medium text-void transition-opacity hover:opacity-85 sm:px-3.5 sm:text-[0.82rem]"
-        >
-          {t.nav.sayHi}
-          <span aria-hidden className="text-[0.7rem]">
-            ↗
-          </span>
-        </a>
       </nav>
-    </div>
+
+      {open ? (
+        <div id="menu-mobile" className="col md:hidden">
+          <div className="card-pixel flex flex-col gap-1 p-4">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="py-2 text-[16px] text-fg hover:text-accent"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="py-2 text-[16px] text-fg hover:text-accent"
+            >
+              GitHub <span aria-hidden>↗</span>
+            </a>
+            <div className="mt-3 border-t border-line pt-3">{langSwitch}</div>
+          </div>
+        </div>
+      ) : null}
+    </header>
   );
 }

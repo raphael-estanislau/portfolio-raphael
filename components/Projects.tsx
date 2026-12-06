@@ -1,0 +1,152 @@
+"use client";
+
+import Link from "next/link";
+import { useLang } from "@/components/LanguageProvider";
+import { ProjectPreview } from "@/components/ProjectPreview";
+import { BuiltText } from "@/components/pixel/BuiltText";
+import type { Bi } from "@/lib/content";
+import { PORTAL_BI, PROJECTS, type ProjectCard } from "@/lib/projects";
+
+const COPY = {
+  title: { pt: "Projetos", en: "Projects" } as Bi,
+  intro: {
+    pt: "O que eu construí e mantenho. Cada número vem do código ou da documentação do próprio projeto.",
+    en: "What I built and maintain. Every number comes from the project's own code or documentation.",
+  } as Bi,
+  modules: { pt: "Módulos", en: "Modules" } as Bi,
+  readCase: { pt: "Ler o estudo de caso", en: "Read the case study" } as Bi,
+  allCases: { pt: "Todos os estudos de caso", en: "All case studies" } as Bi,
+  caseSay: { pt: "LÊ ESSE", en: "READ THIS ONE" } as Bi,
+  video: { pt: "vídeo de demonstração", en: "demo video" } as Bi,
+};
+
+/** Id do card na página, para os chips de módulo apontarem para ele. */
+export const cardId = (slug: string) => `p-${slug}`;
+
+export function Projects({ videos }: { videos: string[] }) {
+  const { lang } = useLang();
+  const has = (slug: string) => videos.includes(slug);
+  const p = PORTAL_BI;
+
+  return (
+    <section id="projetos" aria-labelledby="projetos-title" className="col scroll-mt-8 py-20">
+      <div id="projetos-title">
+        <BuiltText
+          text={COPY.title[lang]}
+          id={`title-projetos-${lang}`}
+          className="text-[32px] leading-[1.15] text-fg sm:text-[40px]"
+        />
+      </div>
+      <p className="read mt-4 max-w-[720px] text-[16px] leading-relaxed text-muted md:text-[18px]">
+        {COPY.intro[lang]}
+      </p>
+
+      {/* Destaque: o produto guarda-chuva */}
+      <article className="card-pixel mt-10 grid gap-6 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 lg:gap-10 lg:p-8">
+        <ProjectPreview
+          slug={p.slug}
+          art={p.art}
+          label={has(p.slug) ? `${p.title[lang]}: ${COPY.video[lang]}` : p.previewLabel[lang]}
+          video={has(p.slug)}
+          crew={4}
+        />
+        <div className="min-w-0">
+          <p className="tag-pixel text-accent">{p.kicker[lang]}</p>
+          <h3 className="mt-2 text-[24px] leading-tight text-fg sm:text-[28px] lg:text-[32px]">{p.title[lang]}</h3>
+          <p className="read mt-3 text-[15px] leading-relaxed text-muted lg:text-[16px]">{p.problem[lang]}</p>
+
+          <dl className="mt-5 grid grid-cols-2 gap-4">
+            {p.metrics.map((m) => (
+              <div key={m.value}>
+                <dt className="metric text-[28px] leading-none lg:text-[32px]">{m.value}</dt>
+                <dd className="read mt-2 text-[14px] leading-snug text-muted">{m.label[lang]}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="tag-pixel mt-6">{COPY.modules[lang]}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {p.modules.map((m) => (
+              <li key={m.label.en}>
+                {m.anchor ? (
+                  <a href={`#${cardId(m.anchor)}`} className="chip-pixel">
+                    {m.label[lang]} <span aria-hidden>↓</span>
+                  </a>
+                ) : (
+                  <span className="chip-pixel">{m.label[lang]}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <StackList stack={p.stack} />
+        </div>
+      </article>
+
+      {/* Grade */}
+      <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:gap-8">
+        {PROJECTS.map((card) => (
+          <Card key={card.slug} card={card} video={has(card.slug)} />
+        ))}
+      </ul>
+
+      <p className="mt-10">
+        <Link href="/projetos" className="link-u text-[14px] md:text-[16px]">
+          {COPY.allCases[lang]} <span aria-hidden>→</span>
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function Card({ card, video }: { card: ProjectCard; video: boolean }) {
+  const { lang } = useLang();
+  return (
+    <li id={cardId(card.slug)} className="card-pixel flex scroll-mt-8 flex-col p-4 sm:p-5 lg:p-6">
+      <ProjectPreview
+        slug={card.slug}
+        art={card.art}
+        label={video ? `${card.title[lang]}: ${COPY.video[lang]}` : card.previewLabel[lang]}
+        video={video}
+      />
+      <h3 className="mt-5 text-[20px] leading-tight text-fg lg:text-[22px]">{card.title[lang]}</h3>
+      <p className="read mt-2 text-[15px] leading-relaxed text-muted">{card.problem[lang]}</p>
+
+      <div className="mt-4">
+        <p className="metric text-[24px] leading-none lg:text-[28px]">{card.metric.value}</p>
+        <p className="read mt-1.5 text-[14px] leading-snug text-muted">{card.metric.label[lang]}</p>
+        {card.note ? (
+          <p className="read mt-2 text-[14px] leading-snug text-dim">{card.note[lang]}</p>
+        ) : null}
+      </div>
+
+      <StackList stack={card.stack} />
+
+      {card.caseSlug ? (
+        <p className="mt-auto pt-5">
+          <Link
+            href={`/projetos/${card.caseSlug}`}
+            className="link-u text-[14px]"
+            data-perch
+            data-say-pt={COPY.caseSay.pt}
+            data-say-en={COPY.caseSay.en}
+          >
+            {COPY.readCase[lang]} <span aria-hidden>→</span>
+          </Link>
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function StackList({ stack }: { stack: string[] }) {
+  return (
+    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+      {stack.map((s) => (
+        <li key={s} className="chip-pixel read !text-[13px]">
+          {s}
+        </li>
+      ))}
+    </ul>
+  );
+}

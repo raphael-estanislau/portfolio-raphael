@@ -9,33 +9,48 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Escuro frio. Sem segunda cor de marca: o acento é o branco.
-        void: "#08090C",
-        ink: "#0B0D12",
-        card: "#11141B",
-        card2: "#161A23",
-        line: "#1B1F29",
-        line2: "#2A3040",
-        text: "#F3F5F9",
-        text2: "#A7AFBE",
-        text3: "#6C7484",
-        text4: "#4A505D",
+        // Paleta "blocos". Os tokens antigos foram remapeados para ela, para
+        // as rotas de caso (app/projetos/*) seguirem coerentes até a onda 2.
+        // Valores fixos (não var()) para os modificadores de opacidade
+        // continuarem funcionando; a fonte da verdade é app/globals.css.
+        bg: "#0C0D0B",
+        fg: "#ECEEE6",
+        muted: "#9A9F92",
+        dim: "#62665C",
+        accent: "var(--accent)",
+        void: "#0C0D0B",
+        ink: "#10120F",
+        card: "#1A1C18",
+        card2: "#20231E",
+        line: "#2A2D27",
+        line2: "#3E4238",
+        text: "#ECEEE6",
+        text2: "#C2C6B9",
+        text3: "#9A9F92",
+        text4: "#62665C",
         // Estados de dado. Existem porque os sistemas distinguem
         // ausente de zero, e a interface precisa dizer isso.
         ok: "#5FBF8C",
         warn: "#D6A448",
         alert: "#DD6A5C",
-        hint: "#A8C7E8",
+        // Verde de dado (grafo, gráficos, métricas). Nunca para destaque.
+        hint: "#39D353",
+        data: "#39D353",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "ui-serif", "serif"],
-        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        // Silkscreen para títulos e rótulos (pixel/display). Texto longo e
+        // mockups usam a monospace de leitura (read/mono/sans).
+        pixel: ["var(--font-pixel)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        display: ["var(--font-pixel)", "ui-monospace", "monospace"],
+        read: ["var(--font-read)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["var(--font-read)", "ui-monospace", "monospace"],
+        mono: ["var(--font-read)", "ui-monospace", "monospace"],
       },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
       },
       maxWidth: {
+        col: "880px",
         content: "78rem",
         prose2: "38rem",
       },

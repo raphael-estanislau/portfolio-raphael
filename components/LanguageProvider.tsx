@@ -18,8 +18,7 @@ interface LangCtx {
 
 const Ctx = createContext<LangCtx | null>(null);
 
-function readInitialLang(): Lang {
-  if (typeof document === "undefined") return "pt";
+function readSavedLang(): Lang {
   const fromDom = document.documentElement.dataset.lang;
   if (fromDom === "en" || fromDom === "pt") return fromDom;
   try {
@@ -32,13 +31,23 @@ function readInitialLang(): Lang {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readInitialLang);
+  const [preference, setLangState] = useState<Lang | null>(null);
+  const lang = preference ?? "pt";
 
   useEffect(() => {
-    window.localStorage.setItem("lang", lang);
-    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-    document.documentElement.dataset.lang = lang;
-  }, [lang]);
+    setLangState(readSavedLang());
+  }, []);
+
+  useEffect(() => {
+    if (!preference) return;
+    document.documentElement.lang = preference === "pt" ? "pt-BR" : "en";
+    document.documentElement.dataset.lang = preference;
+    try {
+      window.localStorage.setItem("lang", preference);
+    } catch {
+      // A troca de idioma também funciona quando o storage está indisponível.
+    }
+  }, [preference]);
 
   const setLang = (l: Lang) => setLangState(l);
   const toggle = () => setLangState((p) => (p === "pt" ? "en" : "pt"));

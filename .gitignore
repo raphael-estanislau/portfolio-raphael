@@ -34,3 +34,7 @@ next-env.d.ts
 HANDOFF-*.md
 HANDOFF-*.docx
 crm-unpacked/
+
+# ferramentas locais
+.claude-flow/
+.swarm/

@@ -1,25 +1,44 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Diagram } from "@/components/Diagram";
 import { ProjectMockup } from "@/components/Mockups";
-import { Label, StatusChip } from "@/components/Primitives";
-import { Reveal } from "@/components/Reveal";
 import { caseNeighbours, getCase } from "@/lib/cases";
 
-function SectionTitle({ id, label }: { id: string; label: string }) {
+/**
+ * Estudo de caso no visual de blocos. Legibilidade primeiro: Silkscreen só
+ * em títulos e rótulos; todo texto corrido usa a monospace de leitura
+ * (`.read`), em caixa normal.
+ */
+
+function Section({
+  id,
+  n,
+  label,
+  children,
+}: {
+  id: string;
+  n: number;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <div id={id} className="scroll-mt-28">
-      <Label>{label}</Label>
-    </div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="scroll-mt-8 text-[18px] leading-tight text-fg sm:text-[20px]">
+        <span className="text-accent">{String(n).padStart(2, "0")}</span> {label}
+      </h2>
+      {children}
+    </section>
   );
 }
+
+const P = "read text-[15px] leading-[1.75] text-text2";
 
 export function CaseView({ slug }: { slug: string }) {
   const { t, lang } = useLang();
   const study = getCase(slug);
-
   if (!study) return null;
 
   const { prev, next } = caseNeighbours(slug);
@@ -34,92 +53,66 @@ export function CaseView({ slug }: { slug: string }) {
     ...(study.evalPlan ? [{ id: "avaliacao", label: ui.evalPlan }] : []),
     { id: "resultado", label: ui.result },
   ];
+  const num = (id: string) => toc.findIndex((x) => x.id === id) + 1;
 
   return (
-    <article>
-      {/* ── Cabeçalho do caso ────────────────────────────────────── */}
-      <header className="border-b border-line px-5 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36">
-        <div className="mx-auto max-w-content">
-          <Link
-            href="/projetos"
-            className="inline-flex items-center gap-2 font-mono text-2xs uppercase tracking-widest2 text-text3 transition-colors hover:text-text"
-          >
-            <span aria-hidden>←</span>
-            {ui.backToIndex}
-          </Link>
+    <article className="col pb-10 pt-6">
+      <Link href="/projetos" className="tag-pixel hover:text-fg">
+        <span aria-hidden>←</span> {ui.backToIndex}
+      </Link>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-16">
-            <Reveal>
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-2xs">
-                <span className="tnum text-text4">{study.index}</span>
-                <span className="uppercase tracking-widest2 text-text3">
-                  {study.kicker[lang]}
-                </span>
-                <span aria-hidden className="text-text4">
-                  ·
-                </span>
-                <span className="tnum text-text4">{study.year}</span>
-              </div>
-
-              <h1 className="display mt-5 max-w-3xl text-[2rem] text-text sm:text-[2.9rem] lg:text-[3.3rem]">
-                {study.title[lang]}
-              </h1>
-
-              <p className="mt-6 max-w-prose2 text-[1rem] leading-relaxed text-text2">
-                {study.oneLine[lang]}
-              </p>
-
-              <div className="mt-7">
-                <StatusChip tone="ok">{study.status[lang]}</StatusChip>
-              </div>
-            </Reveal>
-
-            <Reveal delay={140} className="lg:pt-2">
-              <ProjectMockup slug={study.slug} lang={lang} />
-            </Reveal>
-          </div>
-        </div>
+      {/* ── Cabeçalho ───────────────────────────────────────────────── */}
+      <header className="round-in mt-8">
+        <p className="tag-pixel">
+          <span className="text-accent">{study.index}</span> · {study.kicker[lang]} · {study.year}
+        </p>
+        <h1 className="mt-4 max-w-[760px] text-[26px] leading-[1.2] text-fg sm:text-[34px]">
+          {study.title[lang]}
+        </h1>
+        <p className="read mt-5 max-w-[660px] text-[16px] leading-[1.7] text-text2">
+          {study.oneLine[lang]}
+        </p>
+        <p className="mt-5">
+          <span className="chip-pixel">
+            <span aria-hidden className="h-2 w-2 bg-ok" />
+            {study.status[lang]}
+          </span>
+        </p>
       </header>
 
-      <div className="mx-auto grid max-w-content gap-14 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16">
-        {/* ── Corpo ──────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-20">
-          {/* Problema */}
-          <Reveal as="section">
-            <SectionTitle id="problema" label={ui.problem} />
-            <div className="prose-ed mt-7 max-w-prose2 text-[0.96rem] leading-relaxed text-text2">
-              {study.problem[lang].map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+      <div className="read squared card-pixel mt-10 p-3 sm:p-4">
+        <ProjectMockup slug={study.slug} lang={lang} />
+      </div>
+
+      <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-12">
+        {/* ── Corpo ─────────────────────────────────────────────────── */}
+        <div className="min-w-0 space-y-16">
+          <Section id="problema" n={num("problema")} label={ui.problem}>
+            <div className="mt-6 max-w-[660px] space-y-4">
+              {study.problem[lang].map((p, i) => (
+                <p key={i} className={P}>
+                  {p}
+                </p>
               ))}
             </div>
-          </Reveal>
+          </Section>
 
-          {/* Atuação */}
-          <Reveal as="section">
-            <SectionTitle id="atuacao" label={ui.role} />
-            <p className="mt-7 max-w-prose2 text-[0.96rem] leading-relaxed text-text2">
-              {study.role[lang]}
-            </p>
-            <div className="mt-6 rounded-xl border border-line bg-ink px-5 py-4">
-              <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-                {ui.roleDependencies}
-              </p>
+          <Section id="atuacao" n={num("atuacao")} label={ui.role}>
+            <p className={`${P} mt-6 max-w-[660px]`}>{study.role[lang]}</p>
+            <div className="mt-6 border border-line2 bg-card px-5 py-4">
+              <p className="tag-pixel">{ui.roleDependencies}</p>
               <ul className="mt-3 space-y-2.5">
                 {study.roleDependencies[lang].map((item, i) => (
-                  <li key={i} className="text-[0.88rem] leading-relaxed text-text3">
+                  <li key={i} className="read text-[14px] leading-relaxed text-muted">
                     {item}
                   </li>
                 ))}
               </ul>
             </div>
-          </Reveal>
+          </Section>
 
-          {/* Arquitetura */}
-          <Reveal as="section">
-            <SectionTitle id="arquitetura" label={ui.architecture} />
-            <p className="mt-5 max-w-prose2 text-[0.88rem] leading-relaxed text-text3">
-              {ui.architectureNote}
-            </p>
+          <Section id="arquitetura" n={num("arquitetura")} label={ui.architecture}>
+            <p className="read mt-4 text-[14px] text-muted">{ui.architectureNote}</p>
             <div className="mt-8">
               <Diagram
                 steps={study.diagram}
@@ -133,41 +126,27 @@ export function CaseView({ slug }: { slug: string }) {
                 }}
               />
             </div>
-
             {study.pullQuote ? (
-              <blockquote className="mt-12 border-l border-line2 pl-6">
-                {/* Serifa reta, e não itálica: o itálico funciona em três
-                    palavras de título e cansa num parágrafo inteiro. */}
-                <p className="font-display text-[1.15rem] leading-snug text-text sm:text-[1.35rem]">
-                  {study.pullQuote.text[lang]}
-                </p>
-                <cite className="mt-4 block font-mono text-2xs not-italic text-text4">
+              <blockquote className="mt-10 border-l-4 border-accent pl-5">
+                <p className="read text-[16px] leading-relaxed text-fg">{study.pullQuote.text[lang]}</p>
+                <cite className="read mt-3 block text-[14px] not-italic text-dim">
                   {study.pullQuote.source}
                 </cite>
               </blockquote>
             ) : null}
-          </Reveal>
+          </Section>
 
-          {/* Decisões */}
-          <Reveal as="section">
-            <SectionTitle id="decisoes" label={ui.decisions} />
-            <p className="mt-5 max-w-prose2 text-[0.88rem] leading-relaxed text-text3">
+          <Section id="decisoes" n={num("decisoes")} label={ui.decisions}>
+            <p className="read mt-4 max-w-[660px] text-[14px] leading-relaxed text-muted">
               {ui.decisionsNote}
             </p>
-
-            <ol className="mt-10 space-y-12">
-              {study.decisions.map((decision, i) => (
-                <li key={decision.id} className="border-t border-line pt-7">
-                  <div className="flex items-baseline gap-3">
-                    <span className="tnum font-mono text-2xs text-text4">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="display text-[1.25rem] text-text sm:text-[1.45rem]">
-                      {decision.title[lang]}
-                    </h3>
-                  </div>
-
-                  <dl className="mt-6 space-y-4">
+            <ol className="mt-8 space-y-6">
+              {study.decisions.map((d, i) => (
+                <li key={d.id} className="card-pixel p-5">
+                  <h3 className="text-[15px] leading-snug text-fg">
+                    <span className="text-dim">{String(i + 1).padStart(2, "0")}</span> {d.title[lang]}
+                  </h3>
+                  <dl className="mt-5 space-y-4">
                     {(
                       [
                         ["pressure", ui.decisionProblem],
@@ -176,108 +155,67 @@ export function CaseView({ slug }: { slug: string }) {
                         ["limit", ui.decisionLimit],
                       ] as const
                     ).map(([key, label]) => (
-                      <div
-                        key={key}
-                        className="grid gap-1.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5"
-                      >
-                        <dt
-                          className={`font-mono text-2xs uppercase tracking-widest2 sm:pt-0.5 ${
-                            key === "limit" ? "text-warn" : "text-text4"
-                          }`}
-                        >
+                      <div key={key} className="grid gap-1.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5">
+                        <dt className={`text-[13px] sm:pt-1 ${key === "limit" ? "text-warn" : "text-dim"}`}>
                           {label}
                         </dt>
-                        <dd className="max-w-prose2 text-[0.92rem] leading-relaxed text-text2">
-                          {decision[key][lang]}
-                        </dd>
+                        <dd className="read text-[14px] leading-relaxed text-text2">{d[key][lang]}</dd>
                       </div>
                     ))}
                   </dl>
-
-                  {decision.code ? (
-                    <code className="mt-6 block break-all rounded-lg border border-line bg-ink px-3.5 py-2.5 font-mono text-2xs text-text3">
-                      {decision.code}
+                  {d.code ? (
+                    <code className="read mt-5 block break-all border border-line bg-bg px-3 py-2 text-[13px] text-muted">
+                      {d.code}
                     </code>
                   ) : null}
                 </li>
               ))}
             </ol>
-          </Reveal>
+          </Section>
 
-          {/* Evidência */}
-          <Reveal as="section">
-            <SectionTitle id="evidencia" label={ui.evidence} />
-            <p className="mt-7 max-w-prose2 text-[0.96rem] leading-relaxed text-text2">
-              {study.evidence.intro[lang]}
-            </p>
-
-            <dl className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {study.evidence.metrics.map((metric) => (
-                <div
-                  key={metric.label.en}
-                  className="rounded-xl border border-line bg-ink p-5"
-                >
-                  <dt className="tnum font-display text-[1.8rem] leading-none text-text">
-                    {metric.value}
-                  </dt>
+          <Section id="evidencia" n={num("evidencia")} label={ui.evidence}>
+            <p className={`${P} mt-6 max-w-[660px]`}>{study.evidence.intro[lang]}</p>
+            <dl className="mt-8 grid gap-4 sm:grid-cols-2">
+              {study.evidence.metrics.map((m) => (
+                <div key={m.label.en} className="card-pixel p-4">
+                  <dt className="metric text-[22px] leading-none">{m.value}</dt>
                   <dd className="mt-3">
-                    <p className="text-[0.84rem] font-medium leading-snug text-text2">
-                      {metric.label[lang]}
-                    </p>
-                    {metric.note ? (
-                      <p className="mt-2 text-[0.82rem] leading-relaxed text-text4">
-                        {metric.note[lang]}
-                      </p>
+                    <p className="read text-[13px] font-medium leading-snug text-text2">{m.label[lang]}</p>
+                    {m.note ? (
+                      <p className="read mt-2 text-[14px] leading-relaxed text-dim">{m.note[lang]}</p>
                     ) : null}
                   </dd>
                 </div>
               ))}
             </dl>
-
-            <ul className="mt-9 space-y-3.5">
+            <ul className="mt-8 space-y-3">
               {study.evidence.notes[lang].map((note, i) => (
-                <li
-                  key={i}
-                  className="max-w-prose2 border-l border-line2 pl-5 text-[0.9rem] leading-relaxed text-text2"
-                >
+                <li key={i} className="read max-w-[660px] border-l-4 border-line2 pl-4 text-[14px] leading-relaxed text-text2">
                   {note}
                 </li>
               ))}
             </ul>
-
-            <div className="mt-9 max-w-prose2 rounded-xl border border-warn/25 bg-warn/[0.04] px-5 py-4">
-              <p className="font-mono text-2xs uppercase tracking-widest2 text-warn">
-                {ui.evidenceCaveat}
-              </p>
-              <p className="mt-2.5 text-[0.9rem] leading-relaxed text-text2">
-                {study.evidence.caveat[lang]}
-              </p>
+            <div className="mt-8 max-w-[660px] border border-warn px-5 py-4">
+              <p className="text-[13px] text-warn">{ui.evidenceCaveat}</p>
+              <p className="read mt-2 text-[14px] leading-relaxed text-text2">{study.evidence.caveat[lang]}</p>
             </div>
-          </Reveal>
+          </Section>
 
-          {/* Avaliação */}
           {study.evalPlan ? (
-            <Reveal as="section">
-              <SectionTitle id="avaliacao" label={ui.evalPlan} />
-              <p className="mt-7 max-w-prose2 text-[0.96rem] leading-relaxed text-text2">
-                {study.evalPlan.intro[lang]}
-              </p>
-
-              <div className="mt-8 overflow-hidden rounded-xl border border-line">
+            <Section id="avaliacao" n={num("avaliacao")} label={ui.evalPlan}>
+              <p className={`${P} mt-6 max-w-[660px]`}>{study.evalPlan.intro[lang]}</p>
+              <div className="mt-6 overflow-x-auto border border-line2">
                 <table className="w-full border-collapse text-left">
                   <tbody>
                     {study.evalPlan.criteria.map((row, i) => (
-                      <tr
-                        key={row.criterion.en}
-                        className={i > 0 ? "border-t border-line" : undefined}
-                      >
+                      <tr key={row.criterion.en} className={i > 0 ? "border-t border-line2" : undefined}>
                         <th
                           scope="row"
-                          className="w-[11rem] min-w-[9rem] bg-ink align-top px-4 py-4 font-mono text-2xs font-normal uppercase tracking-widest2 text-text3 sm:w-[13rem] sm:px-5"
+                          className="w-[11rem] min-w-[9rem] bg-card px-4 py-4 align-top text-[13px] font-normal text-muted"
                         >
                           {row.criterion[lang]}
                         </th>
-                        <td className="px-4 py-4 text-[0.9rem] leading-relaxed text-text2 sm:px-5">
+                        <td className="read px-4 py-4 text-[14px] leading-relaxed text-text2">
                           {row.check[lang]}
                         </td>
                       </tr>
@@ -285,71 +223,52 @@ export function CaseView({ slug }: { slug: string }) {
                   </tbody>
                 </table>
               </div>
-
-              <p className="mt-6 max-w-prose2 text-[0.88rem] leading-relaxed text-text3">
+              <p className="read mt-5 max-w-[660px] text-[14px] leading-relaxed text-muted">
                 {study.evalPlan.note[lang]}
               </p>
-            </Reveal>
+            </Section>
           ) : null}
 
-          {/* Resultado */}
-          <Reveal as="section">
-            <SectionTitle id="resultado" label={ui.result} />
-
-            <div className="mt-8 grid gap-9 sm:grid-cols-2">
-              <div>
-                <p className="flex items-center gap-2 font-mono text-2xs uppercase tracking-widest2 text-ok">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
-                  {ui.resultDone}
-                </p>
-                <ul className="mt-5 space-y-3.5">
-                  {study.result.done[lang].map((item, i) => (
-                    <li key={i} className="text-[0.9rem] leading-relaxed text-text2">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p className="flex items-center gap-2 font-mono text-2xs uppercase tracking-widest2 text-warn">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warn" />
-                  {ui.resultOpen}
-                </p>
-                <ul className="mt-5 space-y-3.5">
-                  {study.result.open[lang].map((item, i) => (
-                    <li key={i} className="text-[0.9rem] leading-relaxed text-text2">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <Section id="resultado" n={num("resultado")} label={ui.result}>
+            <div className="mt-6 grid gap-8 sm:grid-cols-2">
+              {(
+                [
+                  [ui.resultDone, study.result.done[lang], "bg-ok", "text-ok"],
+                  [ui.resultOpen, study.result.open[lang], "bg-warn", "text-warn"],
+                ] as const
+              ).map(([title, items, dot, color]) => (
+                <div key={title}>
+                  <p className={`flex items-center gap-2 text-[14px] ${color}`}>
+                    <span aria-hidden className={`h-2 w-2 ${dot}`} />
+                    {title}
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {items.map((item, i) => (
+                      <li key={i} className="read text-[14px] leading-relaxed text-text2">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-
-            <div className="mt-10 border-l border-line2 pl-6">
-              <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-                {ui.resultNext}
-              </p>
-              <p className="mt-3 max-w-prose2 font-display text-[1.2rem] italic leading-snug text-text sm:text-[1.4rem]">
+            <div className="mt-10 border-l-4 border-accent pl-5">
+              <p className="tag-pixel">{ui.resultNext}</p>
+              <p className="read mt-2 max-w-[660px] text-[16px] leading-relaxed text-fg">
                 {study.result.next[lang]}
               </p>
             </div>
-          </Reveal>
+          </Section>
         </div>
 
-        {/* ── Coluna lateral ─────────────────────────────────────── */}
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        {/* ── Lateral ───────────────────────────────────────────────── */}
+        <aside className="lg:sticky lg:top-8 lg:self-start">
           <nav aria-label={ui.onThisPage} className="hidden lg:block">
-            <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-              {ui.onThisPage}
-            </p>
-            <ul className="mt-4 space-y-2 border-l border-line pl-4">
+            <p className="tag-pixel">{ui.onThisPage}</p>
+            <ul className="mt-3 space-y-2 border-l-4 border-line pl-3">
               {toc.map((item) => (
                 <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className="text-[0.84rem] text-text3 transition-colors hover:text-text"
-                  >
+                  <a href={`#${item.id}`} className="read text-[13px] text-muted hover:text-accent">
                     {item.label}
                   </a>
                 </li>
@@ -358,73 +277,43 @@ export function CaseView({ slug }: { slug: string }) {
           </nav>
 
           <div className="lg:mt-10">
-            <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-              {ui.stack}
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-1.5">
+            <p className="tag-pixel">{ui.stack}</p>
+            <ul className="mt-3 flex flex-wrap gap-1.5">
               {study.stack.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-full border border-line2 px-2.5 py-1 font-mono text-2xs text-text3"
-                >
+                <li key={tech} className="chip-pixel read !text-[13px]">
                   {tech}
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-10 rounded-xl border border-line bg-ink px-4 py-4">
-            <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-              {ui.access}
-            </p>
-            <p className="mt-2.5 text-[0.84rem] leading-relaxed text-text3">
-              {study.access[lang]}
-            </p>
+          <div className="mt-8 border border-line2 bg-card px-4 py-4">
+            <p className="tag-pixel">{ui.access}</p>
+            <p className="read mt-2 text-[13px] leading-relaxed text-muted">{study.access[lang]}</p>
           </div>
         </aside>
       </div>
 
-      {/* ── Navegação entre casos ────────────────────────────────── */}
-      <nav className="border-t border-line">
-        <div className="mx-auto grid max-w-content sm:grid-cols-2">
-          {prev ? (
-            <Link
-              href={`/projetos/${prev.slug}`}
-              className="group border-b border-line px-5 py-10 transition-colors hover:bg-ink sm:border-b-0 sm:border-r sm:px-8"
-            >
-              <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-                <span aria-hidden className="mr-2">
-                  ←
-                </span>
-                {ui.prevCase}
-              </p>
-              <p className="display mt-3 text-[1.2rem] text-text transition-colors group-hover:text-hint">
-                {prev.name}
-              </p>
-            </Link>
-          ) : (
-            <span className="hidden sm:block" />
-          )}
-
-          {next ? (
-            <Link
-              href={`/projetos/${next.slug}`}
-              className="group px-5 py-10 transition-colors hover:bg-ink sm:px-8 sm:text-right"
-            >
-              <p className="font-mono text-2xs uppercase tracking-widest2 text-text4">
-                {ui.nextCase}
-                <span aria-hidden className="ml-2">
-                  →
-                </span>
-              </p>
-              <p className="display mt-3 text-[1.2rem] text-text transition-colors group-hover:text-hint">
-                {next.name}
-              </p>
-            </Link>
-          ) : (
-            <span className="hidden sm:block" />
-          )}
-        </div>
+      {/* ── Entre casos ─────────────────────────────────────────────── */}
+      <nav aria-label={lang === "pt" ? "Outros casos" : "Other cases"} className="mt-20 grid gap-4 sm:grid-cols-2">
+        {prev ? (
+          <Link href={`/projetos/${prev.slug}`} className="card-pixel group block p-5">
+            <p className="tag-pixel">
+              <span aria-hidden>←</span> {ui.prevCase}
+            </p>
+            <p className="mt-2 text-[16px] text-fg group-hover:text-accent">{prev.name}</p>
+          </Link>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
+        {next ? (
+          <Link href={`/projetos/${next.slug}`} className="card-pixel group block p-5 sm:text-right">
+            <p className="tag-pixel">
+              {ui.nextCase} <span aria-hidden>→</span>
+            </p>
+            <p className="mt-2 text-[16px] text-fg group-hover:text-accent">{next.name}</p>
+          </Link>
+        ) : null}
       </nav>
     </article>
   );

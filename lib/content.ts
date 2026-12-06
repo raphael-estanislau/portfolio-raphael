@@ -226,8 +226,6 @@ export const UI: Record<
       readCase: string;
       alsoTitle: string;
       alsoSubtitle: string;
-      indexTitleLead: string;
-      indexTitleEm: string;
       indexLede: string;
     };
     caseUi: {
@@ -327,10 +325,8 @@ export const UI: Record<
       readCase: "Ler o estudo de caso",
       alsoTitle: "Projeto complementar",
       alsoSubtitle: "Menor em escopo, mas continua em uso.",
-      indexTitleLead: "Três sistemas em",
-      indexTitleEm: "produção",
       indexLede:
-        "Sistemas em produção no Grupo Shoulder. Cada estudo de caso traz o problema, as decisões que não aparecem na tela, a evidência que dá para reproduzir e o que ainda está em aberto.",
+        "Três módulos do Portal de BI do Grupo Shoulder. Cada estudo de caso apresenta o problema, as decisões de engenharia, as evidências e o que ainda está em aberto.",
     },
     caseUi: {
       backToIndex: "Todos os projetos",
@@ -433,10 +429,8 @@ export const UI: Record<
       readCase: "Read the case study",
       alsoTitle: "Supporting project",
       alsoSubtitle: "Smaller in scope, still in use.",
-      indexTitleLead: "Three systems in",
-      indexTitleEm: "production",
       indexLede:
-        "Systems in production at Grupo Shoulder. Each case study covers the problem, the decisions that never show up on screen, evidence you can reproduce, and what is still open.",
+        "Three modules from Grupo Shoulder’s BI Portal. Each case study covers the problem, the engineering decisions, the evidence, and what is still open.",
     },
     caseUi: {
       backToIndex: "All projects",

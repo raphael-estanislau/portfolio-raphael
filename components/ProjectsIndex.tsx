@@ -1,121 +1,199 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { ProjectMockup } from "@/components/Mockups";
-import { Label, MixedTitle } from "@/components/Primitives";
-import { Reveal } from "@/components/Reveal";
+import { ProjectPreview } from "@/components/ProjectPreview";
+import { cardId } from "@/components/Projects";
+import { BuiltText } from "@/components/pixel/BuiltText";
 import { CASES, SIDE_PROJECT } from "@/lib/cases";
+import { PORTAL_BI, PROJECTS, type PreviewArtName } from "@/lib/projects";
 
-export function ProjectsIndex() {
+const HOVER_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+type Point = { x: number; y: number };
+type Preview = { slug: string; art: PreviewArtName; label: string };
+type Row = {
+  preview: Preview;
+  title: string;
+  description: string;
+  href?: string;
+  status?: string;
+  year?: string;
+};
+
+export function ProjectsIndex({ videos }: { videos: string[] }) {
   const { t, lang } = useLang();
+  const cursor = useRef<Point>({ x: 0, y: 0 });
+  const [hovered, setHovered] = useState<Preview | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(HOVER_MEDIA);
+    const clear = () => setHovered(null);
+    media.addEventListener("change", clear);
+    return () => media.removeEventListener("change", clear);
+  }, []);
+
+  const showPreview = (event: ReactPointerEvent, preview: Preview) => {
+    if (event.pointerType === "touch" || !window.matchMedia(HOVER_MEDIA).matches) return;
+    cursor.current = { x: event.clientX, y: event.clientY };
+    setHovered(preview);
+  };
+
+  const caseRows: Row[] = CASES.map((study) => {
+    const project = PROJECTS.find((item) => item.caseSlug === study.slug);
+    return {
+      preview: project
+        ? { slug: project.slug, art: project.art, label: project.previewLabel[lang] }
+        : { slug: study.slug, art: "portal", label: study.title[lang] },
+      title: study.title[lang],
+      description: study.oneLine[lang],
+      href: `/projetos/${study.slug}`,
+      status: study.status[lang],
+      year: study.year,
+    };
+  });
+  const otherRows: Row[] = [PORTAL_BI, ...PROJECTS.filter((project) => !project.caseSlug)].map((project) => ({
+    preview: { slug: project.slug, art: project.art, label: project.previewLabel[lang] },
+    title: project.title[lang],
+    description: project.problem[lang],
+    href: project.slug === PORTAL_BI.slug ? "/#projetos" : `/#${cardId(project.slug)}`,
+  }));
+  const sections: { title: string; rows: Row[] }[] = [
+    { title: lang === "pt" ? "Estudos de caso" : "Case studies", rows: caseRows },
+    { title: lang === "pt" ? "Outros projetos" : "Other projects", rows: otherRows },
+    {
+      title: t.work.alsoTitle,
+      rows: [{
+        preview: { slug: "vm-pinheiros", art: "reports", label: SIDE_PROJECT.title[lang] },
+        title: SIDE_PROJECT.name,
+        description: SIDE_PROJECT.title[lang],
+        status: SIDE_PROJECT.status[lang],
+        year: SIDE_PROJECT.year,
+      }],
+    },
+  ];
 
   return (
-    <div className="px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-36">
-      <div className="mx-auto max-w-content">
-        <Reveal className="flex flex-col items-center text-center">
-          <Label align="center">{t.sections.work.label}</Label>
-          <MixedTitle
-            as="h1"
-            lead={t.work.indexTitleLead}
-            em={t.work.indexTitleEm}
-            className="mt-6 text-[2rem] sm:text-[3rem]"
-          />
-          <p className="mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-text3">
-            {t.work.indexLede}
-          </p>
-        </Reveal>
+    <div className="col pb-10 pt-6">
+      <BuiltText
+        as="h1"
+        text={t.nav.work}
+        id={`title-index-${lang}`}
+        aboveFold
+        className="text-[32px] leading-[1.15] text-fg sm:text-[40px]"
+      />
+      <p className="read mt-4 max-w-[720px] text-[16px] leading-relaxed text-muted md:text-[18px]">
+        {t.work.indexLede}
+      </p>
 
-        <ul className="mt-16 space-y-5">
-          {CASES.map((item, i) => (
-            <Reveal as="li" key={item.slug} delay={i * 90}>
-              <Link
-                href={`/projetos/${item.slug}`}
-                className="group grid gap-6 rounded-2xl border border-line bg-ink p-5 transition-colors hover:border-line2 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-10"
-              >
-                <div>
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-2xs">
-                    <span className="tnum text-text4">{item.index}</span>
-                    <span className="uppercase tracking-widest2 text-text3">
-                      {item.kicker[lang]}
-                    </span>
-                    <span aria-hidden className="text-text4">
-                      ·
-                    </span>
-                    <span className="text-text4">{item.status[lang]}</span>
+      {sections.map(({ title, rows }) => (
+        <section key={title} className="mt-12">
+          <h2 className="tag-pixel">{title}</h2>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {rows.map((row) => {
+              const rowClass = "grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_auto] lg:gap-x-6";
+              const content = (
+                <>
+                  <div className="min-w-0">
+                    <h3 className="font-pixel text-xl leading-tight text-fg group-hover:text-accent group-focus-visible:text-accent sm:text-2xl">
+                      {row.title}
+                    </h3>
+                    <p className="read mt-1 text-sm text-muted lg:truncate" title={row.description}>
+                      {row.description}
+                    </p>
                   </div>
+                  {row.status || row.year ? (
+                    <p className="read col-start-1 row-start-2 text-xs text-muted lg:col-start-2 lg:row-start-1 lg:text-right">
+                      {row.status}{row.status && row.year ? " · " : null}{row.year}
+                    </p>
+                  ) : null}
+                  {row.href ? (
+                    <span aria-hidden className="col-start-2 row-start-1 text-lg text-accent lg:col-start-3">↗</span>
+                  ) : null}
+                </>
+              );
+              return (
+                <li
+                  key={row.preview.slug}
+                  onPointerEnter={(event) => showPreview(event, row.preview)}
+                  onPointerLeave={() => setHovered(null)}
+                >
+                  {row.href ? (
+                    <Link href={row.href} className={`group ${rowClass}`} onClick={() => setHovered(null)}>
+                      {content}
+                    </Link>
+                  ) : <div className={rowClass}>{content}</div>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
 
-                  <h2 className="display mt-4 text-[1.4rem] text-text transition-colors group-hover:text-hint sm:text-[1.7rem]">
-                    {item.title[lang]}
-                  </h2>
+      {hovered ? <FloatingPreview preview={hovered} video={videos.includes(hovered.slug)} cursor={cursor} /> : null}
+    </div>
+  );
+}
 
-                  <p className="mt-3 max-w-prose2 text-[0.92rem] leading-relaxed text-text2">
-                    {item.oneLine[lang]}
-                  </p>
+function FloatingPreview({ preview, video, cursor }: {
+  preview: Preview;
+  video: boolean;
+  cursor: MutableRefObject<Point>;
+}) {
+  const card = useRef<HTMLDivElement>(null);
 
-                  <ul className="mt-5 flex flex-wrap gap-1.5">
-                    {item.stack.slice(0, 7).map((tech) => (
-                      <li
-                        key={tech}
-                        className="rounded-full border border-line2 px-2.5 py-1 font-mono text-2xs text-text4"
-                      >
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
+  useLayoutEffect(() => {
+    const element = card.current;
+    if (!element) return;
 
-                  <p className="mt-6 inline-flex items-center gap-2 font-mono text-2xs uppercase tracking-widest2 text-text2 transition-colors group-hover:text-hint">
-                    {t.work.readCase}
-                    <span
-                      aria-hidden
-                      className="transition-transform group-hover:translate-x-1"
-                    >
-                      →
-                    </span>
-                  </p>
-                </div>
+    const gap = 20;
+    const margin = 12;
+    const place = ({ x, y }: Point) => {
+      const { offsetWidth: width, offsetHeight: height } = element;
+      const maxX = document.documentElement.clientWidth - width - margin;
+      const maxY = window.innerHeight - height - margin;
+      return {
+        x: Math.max(margin, Math.min(maxX, x + gap <= maxX ? x + gap : x - gap - width)),
+        y: Math.max(margin, Math.min(maxY, y + gap <= maxY ? y + gap : y - gap - height)),
+      };
+    };
+    const paint = ({ x, y }: Point) => {
+      element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    const lerp = (current: number, next: number) => Math.abs(next - current) < 0.25 ? next : current + (next - current) * 0.18;
 
-                <div>
-                  <ProjectMockup slug={item.slug} lang={lang} />
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
+    let target = place(cursor.current);
+    let position = target;
+    let frame = 0;
+    const follow = () => {
+      position = { x: lerp(position.x, target.x), y: lerp(position.y, target.y) };
+      paint(position);
+      frame = position.x === target.x && position.y === target.y ? 0 : requestAnimationFrame(follow);
+    };
+    const updateTarget = () => {
+      target = place(cursor.current);
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      cursor.current = { x: event.clientX, y: event.clientY };
+      updateTarget();
+    };
 
-        <Reveal className="mt-16">
-          <Label>{t.work.alsoTitle}</Label>
-          <p className="mt-4 font-mono text-2xs text-text4">{t.work.alsoSubtitle}</p>
+    paint(position);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("resize", updateTarget);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("resize", updateTarget);
+    };
+  }, [cursor]);
 
-          <div className="mt-6 grid gap-6 rounded-2xl border border-line bg-ink p-5 sm:p-6 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-10">
-            <div>
-              <h3 className="display text-[1.2rem] text-text">{SIDE_PROJECT.name}</h3>
-              <p className="mt-2 text-[0.88rem] text-text3">{SIDE_PROJECT.title[lang]}</p>
-              <p className="mt-2.5 font-mono text-2xs text-text4">
-                {SIDE_PROJECT.status[lang]}
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-1.5">
-                {SIDE_PROJECT.stack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-full border border-line2 px-2.5 py-1 font-mono text-2xs text-text4"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-3.5">
-              <p className="text-[0.9rem] leading-relaxed text-text2">
-                {SIDE_PROJECT.summary[lang]}
-              </p>
-              <p className="text-[0.9rem] leading-relaxed text-text3">
-                {SIDE_PROJECT.why[lang]}
-              </p>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+  return (
+    <div ref={card} className="project-index-preview" aria-hidden>
+      <ProjectPreview key={preview.slug} {...preview} video={video} decorative />
     </div>
   );
 }
