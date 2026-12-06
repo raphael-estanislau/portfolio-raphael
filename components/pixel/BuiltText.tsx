@@ -4,7 +4,9 @@ import { useRef, type ElementType } from "react";
 import { useBlockBuild } from "./PixelProvider";
 
 /** Prazo (s) para um título de seção ficar pronto depois de entrar na tela. */
-const SECTION_BUDGET = 2.4;
+const SECTION_BUDGET = 1.6;
+/** Prazo (s) para títulos já visíveis ao abrir a página. */
+const ABOVE_FOLD_BUDGET = 1.3;
 /** Equipe pedida para títulos de seção (o motor ainda limita pelo teto). */
 const SECTION_CREW = 8;
 
@@ -39,8 +41,8 @@ export function BuiltText({
   const status = useBlockBuild(ref, {
     kind: "text",
     id,
-    crew: crew ?? (aboveFold ? undefined : SECTION_CREW),
-    budget: budget ?? (aboveFold ? undefined : SECTION_BUDGET),
+    crew: crew ?? SECTION_CREW,
+    budget: budget ?? (aboveFold ? ABOVE_FOLD_BUDGET : SECTION_BUDGET),
     threshold: 0.6,
   });
   const words = text.toUpperCase().split(" ");
