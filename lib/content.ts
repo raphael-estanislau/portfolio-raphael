@@ -232,6 +232,7 @@ export const UI: Record<
       backToIndex: string;
       onThisPage: string;
       problem: string;
+      modules: string;
       role: string;
       roleDependencies: string;
       architecture: string;
@@ -326,12 +327,13 @@ export const UI: Record<
       alsoTitle: "Projeto complementar",
       alsoSubtitle: "Menor em escopo, mas continua em uso.",
       indexLede:
-        "Três módulos do Portal de BI do Grupo Shoulder. Cada estudo de caso apresenta o problema, as decisões de engenharia, as evidências e o que ainda está em aberto.",
+        "O Portal de BI do Grupo Shoulder e três de seus módulos. Os casos mostram o problema, as decisões de engenharia e o que segue em aberto.",
     },
     caseUi: {
       backToIndex: "Todos os projetos",
       onThisPage: "Nesta página",
       problem: "Problema e contexto",
+      modules: "Módulos do portal",
       role: "Minha atuação",
       roleDependencies: "O que dependia de outras pessoas ou sistemas",
       architecture: "Arquitetura",
@@ -430,12 +432,13 @@ export const UI: Record<
       alsoTitle: "Supporting project",
       alsoSubtitle: "Smaller in scope, still in use.",
       indexLede:
-        "Three modules from Grupo Shoulder’s BI Portal. Each case study covers the problem, the engineering decisions, the evidence, and what is still open.",
+        "Grupo Shoulder’s BI Portal and three of its modules. The case studies cover the problem, the engineering decisions and the work still open.",
     },
     caseUi: {
       backToIndex: "All projects",
       onThisPage: "On this page",
       problem: "Problem and context",
+      modules: "Portal modules",
       role: "My role",
       roleDependencies: "What depended on other people or systems",
       architecture: "Architecture",

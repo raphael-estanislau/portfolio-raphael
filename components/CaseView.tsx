@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Diagram } from "@/components/Diagram";
 import { ProjectMockup } from "@/components/Mockups";
+import { ProjectPreview } from "@/components/ProjectPreview";
 import { caseNeighbours, getCase } from "@/lib/cases";
+import { PORTAL_BI } from "@/lib/projects";
 
 /**
  * Estudo de caso no visual de blocos. Legibilidade primeiro: Silkscreen só
@@ -43,10 +45,12 @@ export function CaseView({ slug }: { slug: string }) {
 
   const { prev, next } = caseNeighbours(slug);
   const ui = t.caseUi;
+  const portalPreview = slug === PORTAL_BI.caseSlug;
 
   const toc = [
     { id: "problema", label: ui.problem },
-    { id: "atuacao", label: ui.role },
+    ...(study.modules ? [{ id: "modulos", label: ui.modules }] : []),
+    ...(study.role ? [{ id: "atuacao", label: ui.role }] : []),
     { id: "arquitetura", label: ui.architecture },
     { id: "decisoes", label: ui.decisions },
     { id: "evidencia", label: ui.evidence },
@@ -81,7 +85,11 @@ export function CaseView({ slug }: { slug: string }) {
       </header>
 
       <div className="read squared card-pixel mt-10 p-3 sm:p-4">
-        <ProjectMockup slug={study.slug} lang={lang} />
+        {portalPreview ? (
+          <ProjectPreview slug={study.slug} art={PORTAL_BI.art} label={PORTAL_BI.previewLabel[lang]} video={false} />
+        ) : (
+          <ProjectMockup slug={study.slug} lang={lang} />
+        )}
       </div>
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-12">
@@ -97,19 +105,37 @@ export function CaseView({ slug }: { slug: string }) {
             </div>
           </Section>
 
-          <Section id="atuacao" n={num("atuacao")} label={ui.role}>
-            <p className={`${P} mt-6 max-w-[660px]`}>{study.role[lang]}</p>
-            <div className="mt-6 border border-line2 bg-card px-5 py-4">
-              <p className="tag-pixel">{ui.roleDependencies}</p>
-              <ul className="mt-3 space-y-2.5">
-                {study.roleDependencies[lang].map((item, i) => (
-                  <li key={i} className="read text-[14px] leading-relaxed text-muted">
-                    {item}
+          {study.modules ? (
+            <Section id="modulos" n={num("modulos")} label={ui.modules}>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {study.modules.map((module) => (
+                  <li key={module.href}>
+                    <Link href={module.href} className="chip-pixel">
+                      {module.label[lang]} <span aria-hidden>→</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </div>
-          </Section>
+            </Section>
+          ) : null}
+
+          {study.role ? (
+            <Section id="atuacao" n={num("atuacao")} label={ui.role}>
+              <p className={`${P} mt-6 max-w-[660px]`}>{study.role[lang]}</p>
+              {study.roleDependencies ? (
+                <div className="mt-6 border border-line2 bg-card px-5 py-4">
+                  <p className="tag-pixel">{ui.roleDependencies}</p>
+                  <ul className="mt-3 space-y-2.5">
+                    {study.roleDependencies[lang].map((item, i) => (
+                      <li key={i} className="read text-[14px] leading-relaxed text-muted">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </Section>
+          ) : null}
 
           <Section id="arquitetura" n={num("arquitetura")} label={ui.architecture}>
             <p className="read mt-4 text-[14px] text-muted">{ui.architectureNote}</p>
@@ -137,9 +163,11 @@ export function CaseView({ slug }: { slug: string }) {
           </Section>
 
           <Section id="decisoes" n={num("decisoes")} label={ui.decisions}>
-            <p className="read mt-4 max-w-[660px] text-[14px] leading-relaxed text-muted">
-              {ui.decisionsNote}
-            </p>
+            {study.decisions.some((decision) => decision.alternative) ? (
+              <p className="read mt-4 max-w-[660px] text-[14px] leading-relaxed text-muted">
+                {ui.decisionsNote}
+              </p>
+            ) : null}
             <ol className="mt-8 space-y-6">
               {study.decisions.map((d, i) => (
                 <li key={d.id} className="card-pixel p-5">
@@ -154,14 +182,18 @@ export function CaseView({ slug }: { slug: string }) {
                         ["alternative", ui.decisionAlternative],
                         ["limit", ui.decisionLimit],
                       ] as const
-                    ).map(([key, label]) => (
-                      <div key={key} className="grid gap-1.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5">
-                        <dt className={`text-[13px] sm:pt-1 ${key === "limit" ? "text-warn" : "text-dim"}`}>
-                          {label}
-                        </dt>
-                        <dd className="read text-[14px] leading-relaxed text-text2">{d[key][lang]}</dd>
-                      </div>
-                    ))}
+                    ).map(([key, label]) => {
+                      const detail = d[key]?.[lang];
+                      if (!detail) return null;
+                      return (
+                        <div key={key} className="grid gap-1.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5">
+                          <dt className={`text-[13px] sm:pt-1 ${key === "limit" ? "text-warn" : "text-dim"}`}>
+                            {label}
+                          </dt>
+                          <dd className="read text-[14px] leading-relaxed text-text2">{detail}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                   {d.code ? (
                     <code className="read mt-5 block break-all border border-line bg-bg px-3 py-2 text-[13px] text-muted">

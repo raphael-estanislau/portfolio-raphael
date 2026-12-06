@@ -10,17 +10,17 @@ import { PORTAL_BI, PROJECTS, type ProjectCard } from "@/lib/projects";
 const COPY = {
   title: { pt: "Projetos", en: "Projects" } as Bi,
   intro: {
-    pt: "O que eu construí e mantenho. Cada número vem do código ou da documentação do próprio projeto.",
-    en: "What I built and maintain. Every number comes from the project's own code or documentation.",
+    pt: "O que eu construí e mantenho.",
+    en: "What I built and maintain.",
   } as Bi,
-  modules: { pt: "Módulos", en: "Modules" } as Bi,
+  modules: { pt: "Módulos e fontes", en: "Modules and data sources" } as Bi,
   readCase: { pt: "Ler o estudo de caso", en: "Read the case study" } as Bi,
   allCases: { pt: "Todos os estudos de caso", en: "All case studies" } as Bi,
   caseSay: { pt: "LÊ ESSE", en: "READ THIS ONE" } as Bi,
   video: { pt: "vídeo de demonstração", en: "demo video" } as Bi,
 };
 
-/** Id do card na página, para os chips de módulo apontarem para ele. */
+/** Id do card na página para links dentro da home. */
 export const cardId = (slug: string) => `p-${slug}`;
 
 export function Projects({ videos }: { videos: string[] }) {
@@ -51,27 +51,27 @@ export function Projects({ videos }: { videos: string[] }) {
           crew={4}
         />
         <div className="min-w-0">
-          <p className="tag-pixel text-accent">{p.kicker[lang]}</p>
-          <h3 className="mt-2 text-[24px] leading-tight text-fg sm:text-[28px] lg:text-[32px]">{p.title[lang]}</h3>
+          <h3 className="text-[24px] leading-tight text-fg sm:text-[28px] lg:text-[32px]">{p.title[lang]}</h3>
           <p className="read mt-3 text-[15px] leading-relaxed text-muted lg:text-[16px]">{p.problem[lang]}</p>
 
-          <dl className="mt-5 grid grid-cols-2 gap-4">
-            {p.metrics.map((m) => (
-              <div key={m.value}>
-                <dt className="metric text-[28px] leading-none lg:text-[32px]">{m.value}</dt>
-                <dd className="read mt-2 text-[14px] leading-snug text-muted">{m.label[lang]}</dd>
+          <dl className="mt-5 space-y-4">
+            {p.metrics.map((metric) => (
+              <div key={metric.label.en} className="flex flex-col-reverse gap-2">
+                <dt className="read text-[14px] leading-snug text-muted">{metric.label[lang]}</dt>
+                <dd className="metric text-[28px] leading-none lg:text-[32px]">{metric.value}</dd>
               </div>
             ))}
           </dl>
+          <p className="read mt-4 text-[15px] leading-relaxed text-muted">{p.audience[lang]}</p>
 
           <p className="tag-pixel mt-6">{COPY.modules[lang]}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {p.modules.map((m) => (
               <li key={m.label.en}>
-                {m.anchor ? (
-                  <a href={`#${cardId(m.anchor)}`} className="chip-pixel">
-                    {m.label[lang]} <span aria-hidden>↓</span>
-                  </a>
+                {m.href ? (
+                  <Link href={m.href} className="chip-pixel">
+                    {m.label[lang]}
+                  </Link>
                 ) : (
                   <span className="chip-pixel">{m.label[lang]}</span>
                 )}
@@ -80,6 +80,11 @@ export function Projects({ videos }: { videos: string[] }) {
           </ul>
 
           <StackList stack={p.stack} />
+          <p className="mt-5">
+            <Link href={`/projetos/${p.caseSlug}`} className="link-u text-[14px]">
+              {COPY.readCase[lang]} <span aria-hidden>→</span>
+            </Link>
+          </p>
         </div>
       </article>
 

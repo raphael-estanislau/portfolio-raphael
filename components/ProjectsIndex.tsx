@@ -41,7 +41,7 @@ export function ProjectsIndex({ videos }: { videos: string[] }) {
   };
 
   const caseRows: Row[] = CASES.map((study) => {
-    const project = PROJECTS.find((item) => item.caseSlug === study.slug);
+    const project = [PORTAL_BI, ...PROJECTS].find((item) => item.caseSlug === study.slug);
     return {
       preview: project
         ? { slug: project.slug, art: project.art, label: project.previewLabel[lang] }
@@ -53,11 +53,11 @@ export function ProjectsIndex({ videos }: { videos: string[] }) {
       year: study.year,
     };
   });
-  const otherRows: Row[] = [PORTAL_BI, ...PROJECTS.filter((project) => !project.caseSlug)].map((project) => ({
+  const otherRows: Row[] = PROJECTS.filter((project) => !project.caseSlug).map((project) => ({
     preview: { slug: project.slug, art: project.art, label: project.previewLabel[lang] },
     title: project.title[lang],
     description: project.problem[lang],
-    href: project.slug === PORTAL_BI.slug ? "/#projetos" : `/#${cardId(project.slug)}`,
+    href: `/#${cardId(project.slug)}`,
   }));
   const sections: { title: string; rows: Row[] }[] = [
     { title: lang === "pt" ? "Estudos de caso" : "Case studies", rows: caseRows },

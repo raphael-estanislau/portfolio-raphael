@@ -3,9 +3,8 @@ import type { Bi } from "@/lib/content";
 /**
  * Cards de projeto da home (seção Projetos) e do índice /projetos.
  *
- * Fonte de verdade: docs/projetos-fonte.md. Todo número aqui está lá, e o
- * que é estimativa está dito como estimativa. Nada de nome de marca cliente
- * além do que lib/cases.ts já publica.
+ * As métricas dos demais cards vêm de docs/projetos-fonte.md. Os tempos de
+ * abertura do Portal de BI vêm do relato de uso de Raphael.
  */
 
 export type PreviewArtName =
@@ -40,33 +39,43 @@ export interface ProjectCard {
 }
 
 export interface FeaturedProject extends Omit<ProjectCard, "metric" | "note"> {
-  kicker: Bi;
+  caseSlug: string;
+  audience: Bi;
   metrics: ProjectMetric[];
-  /** Módulos do produto; `anchor` aponta para o card na mesma seção. */
-  modules: { label: Bi; anchor?: string }[];
+  modules: { label: Bi; href?: string }[];
 }
+
+export const PORTAL_CASE_MODULES: { label: Bi; href: string }[] = [
+  { label: { pt: "Copiloto de CRM", en: "CRM Copilot" }, href: "/projetos/copiloto-crm" },
+  { label: { pt: "Operação omnichannel", en: "Omnichannel operations" }, href: "/projetos/operacao-omnichannel" },
+  { label: { pt: "Oriba Intelligence", en: "Oriba Intelligence" }, href: "/projetos/oriba-intelligence" },
+];
+
+export const PORTAL_CATALOG_COUNT = "24";
 
 export const PORTAL_BI: FeaturedProject = {
   slug: "portal-bi",
-  kicker: { pt: "Produto guarda-chuva", en: "Umbrella product" },
+  caseSlug: "portal-de-bi",
   title: { pt: "Portal de BI", en: "BI Portal" },
   problem: {
-    pt: "Um portal no estilo Qlik Sense com login único, catálogo de painéis e acesso por setor e marca. Os outros projetos desta seção são módulos dele ou rodam sobre a mesma base.",
-    en: "A Qlik Sense style portal with single sign-on, a dashboard catalog and access by department and brand. The other projects in this section are modules inside it or run on the same data.",
+    pt: "O Qlik Sense levava 34 segundos ou mais para abrir um painel. O portal abre em menos de 2 segundos.",
+    en: "Qlik Sense took 34 seconds or more to open a dashboard. The portal opens in under 2 seconds.",
   },
-  metrics: [
-    { value: "17", label: { pt: "painéis no catálogo", en: "dashboards in the catalog" } },
-    { value: "38", label: { pt: "arquivos de teste (Vitest)", en: "test files (Vitest)" } },
-  ],
+  metrics: [{
+    value: "34 s → <2 s",
+    label: { pt: "Tempo de abertura", en: "Load time" },
+  }],
+  audience: {
+    pt: "Todo o Digital usa o portal (e-commerce, CRM, CX e loja digital), além de marketing, logística e RH. Logística e RH acompanham NPS e CSAT.",
+    en: "The entire Digital department uses the portal (e-commerce, CRM, CX and digital store), along with Marketing, Logistics and HR. Logistics and HR track NPS and CSAT.",
+  },
   modules: [
-    { label: { pt: "Copiloto de CRM", en: "CRM Copilot" }, anchor: "copiloto-crm" },
-    { label: { pt: "Voz do Cliente", en: "Voice of the Customer" }, anchor: "voz-do-cliente" },
-    { label: { pt: "Operação omnichannel", en: "Omnichannel operations" }, anchor: "operacao-omnichannel" },
-    { label: { pt: "Oriba Intelligence", en: "Oriba Intelligence" }, anchor: "oriba-intelligence" },
-    { label: { pt: "Paleta de comandos", en: "Command palette" } },
-    { label: { pt: "Login único", en: "Single sign-on" } },
+    ...PORTAL_CASE_MODULES,
+    { label: { pt: "E-commerce", en: "E-commerce" } },
+    { label: { pt: "GA4", en: "GA4" } },
+    { label: { pt: "NPS e CSAT", en: "NPS and CSAT" }, href: "#p-voz-do-cliente" },
   ],
-  stack: ["Next.js", "TypeScript", "PostgreSQL", "Vitest", "Railway"],
+  stack: ["Next.js", "TypeScript", "BigQuery", "PostgreSQL", "Vitest"],
   art: "portal",
   previewLabel: {
     pt: "Prévia em pixel art do portal: trilho lateral, busca e catálogo de painéis",
@@ -213,7 +222,7 @@ export const PROJECTS: ProjectCard[] = [
 
 /** Inventário da ficha: projeto e um número verificável de cada um. */
 export const INVENTORY: { item: Bi; value: string; unit: Bi }[] = [
-  { item: { pt: "Portal de BI", en: "BI Portal" }, value: "17", unit: { pt: "painéis", en: "dashboards" } },
+  { item: PORTAL_BI.title, value: PORTAL_CATALOG_COUNT, unit: { pt: "entradas no catálogo", en: "catalog entries" } },
   { item: { pt: "Voz do Cliente", en: "Voice of the Customer" }, value: "18.758", unit: { pt: "linhas classificadas", en: "classified rows" } },
   { item: { pt: "Oriba Intelligence", en: "Oriba Intelligence" }, value: "332", unit: { pt: "testes no legado", en: "legacy tests" } },
   { item: { pt: "CX Reports", en: "CX Reports" }, value: "33/33", unit: { pt: "testes do Apps Script", en: "Apps Script tests" } },

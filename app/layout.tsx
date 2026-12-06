@@ -33,7 +33,7 @@ const jetbrains = JetBrains_Mono({
 
 const title = `${PROFILE.name} · Engenharia de IA`;
 const description =
-  "Engenheiro de IA. Construo sistemas com LLMs e agentes sobre dados reais de negócio, em produção. Entre eles, um portal de BI com 17 painéis e um copiloto de IA sobre dados de CRM.";
+  "Engenheiro de IA. Construo sistemas com LLMs e agentes sobre dados reais de negócio, em produção. Entre eles, um portal de BI e um copiloto de IA sobre dados de CRM.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

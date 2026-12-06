@@ -1,4 +1,5 @@
 import type { Bi, BiList, Lang } from "@/lib/content";
+import { PORTAL_BI, PORTAL_CASE_MODULES, PORTAL_CATALOG_COUNT } from "@/lib/projects";
 
 /** Tipo de um passo do diagrama. Distinguir aplicação de modelo é o ponto. */
 export type StepKind = "input" | "app" | "guard" | "model" | "output";
@@ -17,7 +18,7 @@ export interface Decision {
   /** O que foi feito. */
   choice: Bi;
   /** A alternativa descartada, e o motivo. */
-  alternative: Bi;
+  alternative?: Bi;
   /** O que a escolha custa ou não resolve. */
   limit: Bi;
   /** Caminho no repositório, para quem quiser conferir. */
@@ -49,8 +50,9 @@ export interface CaseStudy {
   /** Pontos curtos, para o card da home. */
   cardPoints: BiList;
   problem: BiList;
-  role: Bi;
-  roleDependencies: BiList;
+  role?: Bi;
+  roleDependencies?: BiList;
+  modules?: { label: Bi; href: string }[];
   diagram: DiagramStep[];
   /**
    * Citação do próprio repositório. Estas são transcrições de comentários que
@@ -80,6 +82,157 @@ export interface CaseStudy {
 }
 
 export const CASES: CaseStudy[] = [
+  {
+    slug: PORTAL_BI.caseSlug,
+    index: "04",
+    year: "2026",
+    name: PORTAL_BI.title.pt,
+    kicker: { pt: "BI interno", en: "Internal BI" },
+    title: PORTAL_BI.title,
+    status: { pt: "Em uso interno", en: "In internal use" },
+    oneLine: {
+      pt: "O portal abre em menos de 2 segundos, com um endereço e um login Google.",
+      en: "The portal opens in under 2 seconds, with one address and one Google sign-in.",
+    },
+    cardPoints: {
+      pt: ["Acesso por setor e marca", "Favoritos e tela inicial personalizáveis", "Cruzamento de campanhas de CRM com conversões do GA4"],
+      en: ["Access by department and brand", "Custom favorites and start screen", "CRM campaigns matched to GA4 conversions"],
+    },
+    problem: {
+      pt: [
+        "No BI corporativo, o Qlik Sense, abrir um painel levava 34 segundos ou mais. A interface era rústica, os painéis não cruzavam fontes e dados de CRM, marketing e GA4 ficavam de fora.",
+        PORTAL_BI.audience.pt,
+      ],
+      en: [
+        "In the corporate BI tool, Qlik Sense, opening a dashboard took 34 seconds or more. The interface was dated, the dashboards did not combine sources, and CRM, marketing and GA4 data were missing.",
+        PORTAL_BI.audience.en,
+      ],
+    },
+    modules: PORTAL_CASE_MODULES,
+    diagram: [
+      { kind: "input", label: { pt: "Login com Google", en: "Google sign-in" } },
+      { kind: "guard", label: { pt: "Cadastro no PostgreSQL e acesso por setor e marca", en: "PostgreSQL directory and access by department and brand" } },
+      { kind: "app", label: { pt: "Catálogo renderizado no servidor e preferências do navegador", en: "Server-rendered catalog and browser preferences" } },
+      { kind: "output", label: { pt: "O painel escolhido consulta a API do próprio módulo", en: "The selected dashboard queries its module’s API" } },
+    ],
+    decisions: [
+      {
+        id: "abertura",
+        title: { pt: "Renderizar o catálogo e abrir o painel sob demanda", en: "Render the catalog and open dashboards on demand" },
+        pressure: { pt: "Quem entra precisa encontrar o painel antes de consultar seus dados.", en: "People need to find a dashboard before querying its data." },
+        choice: {
+          pt: "O Next.js renderiza o catálogo no servidor com os cartões autorizados. A tela consulta a saúde dos serviços em segundo plano, com cache de 30 segundos no portal. O painel abre quando a pessoa o seleciona.",
+          en: "Next.js renders the catalog on the server with the authorized cards. The screen checks service health in the background, with a 30-second cache in the portal. A dashboard opens when someone selects it.",
+        },
+        limit: {
+          pt: "A primeira renderização ainda precisa validar a sessão e consultar o cadastro.",
+          en: "The first render still needs to validate the session and check the directory.",
+        },
+        code: "dashboard-portal/app/page.tsx:54 · dashboard-portal/app/Workspace.tsx:355 · dashboard-portal/app/api/saude/route.ts:87",
+      },
+      {
+        id: "cache",
+        title: { pt: "Reusar consultas e pré-agregar vendas", en: "Reuse query results and pre-aggregate sales" },
+        pressure: { pt: "Filtros iguais podem disparar a mesma consulta ao BigQuery várias vezes.", en: "Identical filters can trigger the same BigQuery query more than once." },
+        choice: {
+          pt: "O back-end de e-commerce guarda agregações em memória, com TTL padrão de 3 horas, e compartilha consultas idênticas em andamento. Para o painel de lançamentos, a carga no BigQuery agrega as vendas do varejo por marca, dia, produto e cor. A mesma pré-agregação pode ser habilitada para vendas do site.",
+          en: "The e-commerce backend keeps aggregates in memory with a default TTL of 3 hours and shares identical in-flight queries. For the launches dashboard, the BigQuery load aggregates retail sales by brand, day, product and color. The same pre-aggregation can be enabled for online sales.",
+        },
+        limit: {
+          pt: "Cada instância da API preenche seu cache. Nos recortes com venda de hoje, uma nova coleta muda a chave, e a resposta anterior pode ser servida enquanto a nova é calculada.",
+          en: "Each API instance fills its own cache. For slices that include today’s sales, each new data load changes the key, and the previous result can be served while the new one is calculated.",
+        },
+        code: "dashboard-ecommerce/backend/src/config/env.ts:302 · dashboard-ecommerce/backend/src/routes/helpers.ts:82 · dashboard-ecommerce/backend/src/sql/lancamentosAgregado.ts:218",
+      },
+      {
+        id: "sso-e-acesso",
+        title: { pt: "Um login Google, com acesso por setor e marca", en: "One Google sign-in, with access by department and brand" },
+        pressure: { pt: "A mesma entrada atende equipes com permissões diferentes.", en: "The same entry point serves teams with different permissions." },
+        choice: {
+          pt: "O portal usa Google OAuth com OpenID Connect e PKCE. Depois de verificar a identidade, busca as permissões no PostgreSQL e emite a sessão. O middleware protege as rotas integradas e repassa uma identidade assinada ao módulo.",
+          en: "The portal uses Google OAuth with OpenID Connect and PKCE. After verifying identity, it reads permissions from PostgreSQL and issues a session. Middleware protects integrated routes and passes a signed identity to the module.",
+        },
+        limit: {
+          pt: "A pessoa precisa estar ativa no cadastro. Para quem tem acesso restrito, o catálogo exige setor e marca compatíveis com o painel.",
+          en: "The person must be active in the directory. For restricted users, the catalog requires both a matching department and a matching brand.",
+        },
+        code: "dashboard-portal/app/api/auth/google/callback/route.ts:98 · dashboard-portal/lib/dashboards.ts:1495 · dashboard-portal/middleware.ts:134",
+      },
+      {
+        id: "preferencias",
+        title: { pt: "Cada pessoa ajusta a própria visão", en: "Each person can customize their view" },
+        pressure: { pt: "As equipes voltam a grupos diferentes de painéis ao longo do dia.", en: "Teams return to different sets of dashboards throughout the day." },
+        choice: {
+          pt: "A pessoa pode favoritar painéis, escolher a tela inicial, alternar entre lista e grade e mudar a marca, o tema ou a densidade. O portal também guarda os painéis recentes. Esses dados ficam no localStorage do navegador.",
+          en: "People can favorite dashboards, choose a start screen, switch between list and grid, and change the brand, theme or density. The portal also keeps a list of recently opened dashboards. These settings live in browser localStorage.",
+        },
+        limit: {
+          pt: "As preferências acompanham o navegador. A sincronização entre dispositivos segue em aberto.",
+          en: "Preferences stay with the browser. Cross-device sync is still open.",
+        },
+        code: "dashboard-portal/lib/memoriaLocal.ts:31 · dashboard-portal/app/Workspace.tsx:310",
+      },
+      {
+        id: "fontes",
+        title: { pt: "Cruzar as fontes na consulta que precisa delas", en: "Combine sources where the query needs them" },
+        pressure: { pt: "O time de CRM precisa relacionar o envio de uma campanha com as conversões que ela trouxe.", en: "The CRM team needs to connect a campaign send to the conversions it brought in." },
+        choice: {
+          pt: "O CRM associa a receita e as conversões do GA4 à campanha pelo UTM. No painel de NPS e CSAT, a consulta cruza respostas de pesquisa com a dimensão de filial e a situação dos itens. O catálogo também reúne e-commerce e redes sociais.",
+          en: "CRM matches GA4 revenue and conversions to a campaign through its UTM. In the NPS and CSAT dashboard, the query joins survey responses with store and item status data. The catalog also brings together e-commerce and social media.",
+        },
+        limit: {
+          pt: "A associação do CRM depende dos nomes de campanha e das UTMs de origem.",
+          en: "CRM attribution depends on the campaign names and source UTMs.",
+        },
+        code: "dashboard-crm/backend/src/services/ga4CampaignMatch.ts:27 · dashboard-cx/backend/src/repositories/npsRepository.ts:234",
+      },
+    ],
+    evidence: {
+      intro: {
+        pt: "Os tempos de abertura vêm do relato de uso. Os números do catálogo e dos testes vêm do repositório.",
+        en: "Load times come from reported use. Catalog and test counts come from the repository.",
+      },
+      metrics: [
+        ...PORTAL_BI.metrics,
+        {
+          value: PORTAL_CATALOG_COUNT,
+          label: { pt: "entradas no catálogo", en: "catalog entries" },
+          note: { pt: "22 marcadas como produção, uma em homologação e uma em desenvolvimento.", en: "22 marked as production, one in acceptance testing and one in development." },
+        },
+        { value: "38", label: { pt: "arquivos de teste do portal no Vitest", en: "portal test files in Vitest" } },
+      ],
+      notes: {
+        pt: ["A suíte cobre login Google, regras de acesso por setor e marca e atalhos da interface."],
+        en: ["The suite covers Google sign-in, department and brand access rules, and interface shortcuts."],
+      },
+      caveat: {
+        pt: "Os menos de 2 segundos se referem à abertura do portal. Falta registrar uma série comparável de tempos por painel, com cache frio e quente.",
+        en: "The under-2-second time refers to opening the portal. Comparable timings by dashboard, with cold and warm caches, still need to be recorded.",
+      },
+    },
+    result: {
+      done: {
+        pt: [
+          "O portal abre em menos de 2 segundos. Um endereço e um login Google dão acesso aos painéis integrados.",
+          "Os times navegam por painéis interativos de interface limpa e usam filtros de marca ou período conforme o módulo.",
+        ],
+        en: [
+          "The portal opens in under 2 seconds. One address and one Google sign-in give access to the integrated dashboards.",
+          "Teams use interactive dashboards with a clean interface and filter by brand or date range, depending on the module.",
+        ],
+      },
+      open: {
+        pt: ["O painel próprio de Site e App aparece como em desenvolvimento no catálogo. O GA4 já entra em módulos como o CRM."],
+        en: ["The dedicated Site and App dashboard is listed as in development. Modules such as CRM already use GA4 data."],
+      },
+      next: {
+        pt: "Medir a abertura por painel, da navegação até os primeiros dados na tela.",
+        en: "Measure dashboard load time from navigation to the first data on screen.",
+      },
+    },
+    stack: PORTAL_BI.stack,
+    access: { pt: "Uso interno, com conta Google habilitada no cadastro do portal.", en: "Internal use, with a Google account enabled in the portal directory." },
+  },
   // ───────────────────────────────────────────────────────────────────────
   {
     slug: "copiloto-crm",

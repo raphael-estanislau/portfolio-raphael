@@ -78,10 +78,12 @@ export function Diagram({
           <span aria-hidden className="h-3 w-1 bg-accent" />
           {legend.guard}
         </span>
-        <span className="read flex items-center gap-1.5">
-          <span aria-hidden className="h-3 w-3 bg-fg" />
-          {legend.model}
-        </span>
+        {steps.some((step) => step.kind === "model") ? (
+          <span className="read flex items-center gap-1.5">
+            <span aria-hidden className="h-3 w-3 bg-fg" />
+            {legend.model}
+          </span>
+        ) : null}
       </figcaption>
     </figure>
   );
