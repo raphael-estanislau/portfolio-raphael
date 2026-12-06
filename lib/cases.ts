@@ -47,6 +47,17 @@ export interface CaseStudy {
   status: Bi;
   /** Uma frase, para o card da home. */
   oneLine: Bi;
+  /**
+   * Número em destaque no topo do caso: antes e depois, lado a lado.
+   * Opcional; só aparece quando o caso tem um contraste medido para mostrar.
+   */
+  headline?: {
+    before: string;
+    after: string;
+    beforeLabel: Bi;
+    afterLabel: Bi;
+    caption: Bi;
+  };
   /** Pontos curtos, para o card da home. */
   cardPoints: BiList;
   problem: BiList;
@@ -91,8 +102,15 @@ export const CASES: CaseStudy[] = [
     title: PORTAL_BI.title,
     status: { pt: "Em uso interno", en: "In internal use" },
     oneLine: {
-      pt: "O portal abre em menos de 2 segundos, com um endereço e um login Google.",
-      en: "The portal opens in under 2 seconds, with one address and one Google sign-in.",
+      pt: "O Qlik Sense levava 34 segundos ou mais para abrir um painel. O portal abre em menos de 2 segundos, com um endereço e um login Google.",
+      en: "Qlik Sense took 34 seconds or more to open a dashboard. The portal opens in under 2 seconds, with one address and one Google sign-in.",
+    },
+    headline: {
+      before: "34 s",
+      after: "<2 s",
+      beforeLabel: { pt: "Qlik Sense", en: "Qlik Sense" },
+      afterLabel: { pt: "Portal", en: "Portal" },
+      caption: { pt: "tempo para abrir um painel", en: "time to open a dashboard" },
     },
     cardPoints: {
       pt: ["Acesso por setor e marca", "Favoritos e tela inicial personalizáveis", "Cruzamento de campanhas de CRM com conversões do GA4"],

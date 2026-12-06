@@ -6,7 +6,9 @@ import { useLang } from "@/components/LanguageProvider";
 import { Diagram } from "@/components/Diagram";
 import { ProjectMockup } from "@/components/Mockups";
 import { ProjectPreview } from "@/components/ProjectPreview";
-import { caseNeighbours, getCase } from "@/lib/cases";
+import { BuiltText } from "@/components/pixel/BuiltText";
+import { caseNeighbours, getCase, type CaseStudy } from "@/lib/cases";
+import type { Lang } from "@/lib/content";
 import { PORTAL_BI } from "@/lib/projects";
 
 /**
@@ -37,6 +39,60 @@ function Section({
 }
 
 const P = "read text-[15px] leading-[1.75] text-text2";
+
+/** Tamanho dos números em destaque: na escala do nome do hero, sem estourar no celular. */
+const HEADLINE_NUM = "text-[clamp(40px,9vw,64px)] leading-none";
+
+/**
+ * Antes e depois, lado a lado, montados pelos agentes. O "antes" fica
+ * apagado; o "depois" vem no verde de dado. No celular, empilham.
+ */
+function CaseHeadline({
+  slug,
+  headline,
+  lang,
+}: {
+  slug: string;
+  headline: NonNullable<CaseStudy["headline"]>;
+  lang: Lang;
+}) {
+  return (
+    <figure className="mt-8 w-fit max-w-full">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-8">
+        <div>
+          <BuiltText
+            as="p"
+            aboveFold
+            id={`case-headline-before-${slug}-${lang}`}
+            text={headline.before}
+            className={`${HEADLINE_NUM} text-dim`}
+          />
+          <p className="tag-pixel mt-3 uppercase !text-dim">{headline.beforeLabel[lang]}</p>
+        </div>
+        <p
+          aria-hidden
+          className="rotate-90 self-start pl-2 text-[clamp(28px,6vw,40px)] leading-none text-muted sm:mb-9 sm:rotate-0 sm:self-auto sm:pl-0"
+        >
+          →
+        </p>
+        <span className="sr-only">{lang === "pt" ? "para" : "to"}</span>
+        <div>
+          <BuiltText
+            as="p"
+            aboveFold
+            id={`case-headline-after-${slug}-${lang}`}
+            text={headline.after}
+            className={`${HEADLINE_NUM} metric`}
+          />
+          <p className="tag-pixel mt-3 uppercase !text-data">{headline.afterLabel[lang]}</p>
+        </div>
+      </div>
+      <figcaption className="read mt-5 border-t-4 border-line pt-3 text-[14px] text-muted">
+        {headline.caption[lang]}
+      </figcaption>
+    </figure>
+  );
+}
 
 export function CaseView({ slug }: { slug: string }) {
   const { t, lang } = useLang();
@@ -73,6 +129,7 @@ export function CaseView({ slug }: { slug: string }) {
         <h1 className="mt-4 max-w-[760px] text-[26px] leading-[1.2] text-fg sm:text-[34px]">
           {study.title[lang]}
         </h1>
+        {study.headline ? <CaseHeadline slug={study.slug} headline={study.headline} lang={lang} /> : null}
         <p className="read mt-5 max-w-[660px] text-[16px] leading-[1.7] text-text2">
           {study.oneLine[lang]}
         </p>
