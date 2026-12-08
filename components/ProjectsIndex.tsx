@@ -1,5 +1,6 @@
 "use client";
 
+import { InfluencerCase } from "@/components/InfluencerCase";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { useLang } from "@/components/LanguageProvider";
@@ -89,6 +90,8 @@ export function ProjectsIndex({ videos }: { videos: string[] }) {
       <p className="read mt-4 max-w-[720px] text-[16px] leading-relaxed text-muted md:text-[18px]">
         {t.work.indexLede}
       </p>
+
+      <InfluencerCase />
 
       {sections.map(({ title, rows }) => (
         <section key={title} className="mt-12">
