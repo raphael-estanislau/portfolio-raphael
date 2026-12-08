@@ -43,7 +43,7 @@ export function PixelProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce), (hover: none) and (pointer: coarse)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let engine: PixelEngine | null = null;
     const stop = () => {
       document.documentElement.classList.remove("pixel-on");
