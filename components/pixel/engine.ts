@@ -1888,7 +1888,7 @@ export class PixelEngine {
   }
 
   private resize() {
-    const max = this.mobile ? 1.5 : 2;
+    const max = this.mobile ? 1 : 2;
     const previousWidth = this.vw;
     this.dpr = Math.min(max, window.devicePixelRatio || 1);
     this.vw = window.innerWidth;

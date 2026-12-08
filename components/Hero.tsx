@@ -33,6 +33,12 @@ const COPY = {
 };
 
 const INTRO_KEY = "hero-intro-seen";
+const TOUCH_INTRO_KEY = "hero-intro-touch-v2";
+const TOUCH_MEDIA = "(hover: none) and (pointer: coarse)";
+function introKey() {
+  return window.matchMedia(TOUCH_MEDIA).matches ? TOUCH_INTRO_KEY : INTRO_KEY;
+}
+
 const LOADING_MS = 400;
 const READY_MS = 80;
 // Em segundos após o carregador. Frase, Hoje, botão e links têm equipes escalonadas.
@@ -54,7 +60,7 @@ let introSeen = false;
 
 // Define a visibilidade antes de o navegador pintar o conteúdo do hero.
 const INTRO_INIT = `try {
-  if (localStorage.getItem("${INTRO_KEY}") !== "1")
+  if (localStorage.getItem(matchMedia("${TOUCH_MEDIA}").matches ? "${TOUCH_INTRO_KEY}" : "${INTRO_KEY}") !== "1")
     document.documentElement.classList.add("hero-intro-new");
 } catch {}`;
 
@@ -101,7 +107,7 @@ export function Hero() {
 
   useLayoutEffect(() => {
     try {
-      introSeen ||= localStorage.getItem(INTRO_KEY) === "1";
+      introSeen ||= localStorage.getItem(introKey()) === "1";
     } catch {
       // Sem storage, vale a sessão atual.
     }
@@ -132,7 +138,7 @@ export function Hero() {
       if (!introSeen) {
         introSeen = true;
         try {
-          localStorage.setItem(INTRO_KEY, "1");
+          localStorage.setItem(introKey(), "1");
         } catch {
           // A intro também termina quando o storage está indisponível.
         }
@@ -167,7 +173,7 @@ export function Hero() {
     stopLoading = engine.startHeroLoading(floor, LOADING_MS / 1000, setLoadingProgress);
     const copy = engine.buildHeroCopy({ ...target, parts: target.parts.slice(1) }, startAt, timing.copy, controller.signal)
       .catch(() => false);
-    deadline = window.setTimeout(() => finish(), timing.limit * 1000);
+    deadline = window.setTimeout(() => finish(), loadingTime + timing.limit * 1000);
     timer = window.setTimeout(() => {
       stopLoading?.();
       setIntro("building");
