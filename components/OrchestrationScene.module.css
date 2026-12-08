@@ -1,0 +1,21 @@
+.scene { background: var(--bg); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 12px 12px; border: 1px solid var(--line); padding: 1rem; }
+.lead, .team > div { display: grid; justify-items: center; gap: .35rem; font-size: .75rem; }
+.team { display: grid; grid-template-columns: 1fr 1fr; }
+.wires { position: relative; width: 50%; margin: 12px auto 5px; height: 30px; border: 1px solid var(--line-strong); border-bottom: 0; container-type: inline-size; }
+.wires::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 12px; border-left: 1px solid var(--line-strong); }
+.wires i { position: absolute; left: calc(50% - 3px); top: -4px; width: 7px; height: 7px; background: var(--accent); opacity: 0; --end: -50cqw; }
+.wires i + i { --end: 50cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .play .wires i { animation: route 3.3s linear both; }
+  .play .team > div { animation: work .65s 1.25s ease both; }
+  .play .lead { animation: work .5s 3s ease both; }
+}
+@keyframes route {
+  0%,100% { opacity: 0; transform: translateY(-10px); }
+  8%,90% { opacity: 1; transform: translateY(0); }
+  24%,74% { opacity: 1; transform: translateX(var(--end)); }
+  38%,58% { opacity: 1; transform: translate(var(--end), 30px); }
+  0%,44% { background: var(--accent); }
+  55%,100% { background: var(--data); }
+}
+@keyframes work { 50% { transform: translateY(-4px); color: var(--accent); } }

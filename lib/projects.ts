@@ -84,9 +84,9 @@ export const PORTAL_BI: FeaturedProject = {
 };
 
 export const PROJECT_GROUPS = [
-  { title: { pt: "Arquitetura e integração de dados", en: "Data architecture and integration" }, slugs: ["operacao-omnichannel", "oriba-intelligence"] },
-  { title: { pt: "IA aplicada", en: "Applied AI" }, slugs: ["copiloto-crm", "voz-do-cliente"] },
-  { title: { pt: "Automação", en: "Automation" }, slugs: ["cx-reports", "orquestracao-agentes"] },
+  { id: "arquitetura-e-integracao", title: { pt: "Arquitetura e integração de dados", en: "Data architecture and integration" }, slugs: ["operacao-omnichannel", "oriba-intelligence"] },
+  { id: "ia-aplicada", title: { pt: "IA aplicada", en: "Applied AI" }, slugs: ["copiloto-crm", "voz-do-cliente"] },
+  { id: "automacao", title: { pt: "Automação", en: "Automation" }, slugs: ["cx-reports", "orquestracao-agentes"] },
 ];
 
 export const PROJECTS: ProjectCard[] = [

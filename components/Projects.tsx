@@ -1,6 +1,7 @@
 "use client";
 
 import { PortalCatalog } from "@/components/PortalCatalog";
+import { OrchestrationScene } from "@/components/OrchestrationScene";
 import { InfluencerCase } from "@/components/InfluencerCase";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
@@ -31,7 +32,13 @@ export function Projects({ videos }: { videos: string[] }) {
   const p = PORTAL_BI;
 
   return (
-    <section id="projetos" aria-labelledby="projetos-title" className="col scroll-mt-8 py-20">
+    <section id="projetos" aria-labelledby="projetos-title" className="col scroll-mt-8 pb-20 pt-4">
+      <nav aria-label={lang === "pt" ? "Categorias de projetos" : "Project categories"} className="mb-10 flex flex-wrap gap-2">
+        <a className="chip-pixel min-h-11" href="#influenciadoras">Business intelligence ↓</a>
+        {PROJECT_GROUPS.map(group => (
+          <a key={group.id} href={`#${group.id}`} className="chip-pixel min-h-11">{group.title[lang]} ↓</a>
+        ))}
+      </nav>
       <div id="projetos-title">
         <BuiltText
           text={COPY.title[lang]}
@@ -77,7 +84,7 @@ export function Projects({ videos }: { videos: string[] }) {
       </article>
 
       {PROJECT_GROUPS.map(group => (
-        <section key={group.title.en} className="mt-12">
+        <section key={group.id} id={group.id} className="mt-12 scroll-mt-5">
           <h3 className="tag-pixel">{group.title[lang]}</h3>
           <ul className="mt-4 grid gap-6 md:grid-cols-2">
             {PROJECTS.filter(card => group.slugs.includes(card.slug)).map(card => (
@@ -100,12 +107,12 @@ function Card({ card, video }: { card: ProjectCard; video: boolean }) {
   const { lang } = useLang();
   return (
     <li id={cardId(card.slug)} className="card-pixel flex scroll-mt-8 flex-col p-4 sm:p-5 lg:p-6">
-      <ProjectPreview
+      {card.slug === "orquestracao-agentes" ? <OrchestrationScene /> : <ProjectPreview
         slug={card.slug}
         art={card.art}
         label={video ? `${card.title[lang]}: ${COPY.video[lang]}` : card.previewLabel[lang]}
         video={video}
-      />
+      />}
       <h3 className="mt-5 text-[20px] leading-tight text-fg lg:text-[22px]">{card.title[lang]}</h3>
       <p className="read mt-2 text-[15px] leading-relaxed text-muted">{card.problem[lang]}</p>
 

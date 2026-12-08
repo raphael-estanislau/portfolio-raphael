@@ -19,8 +19,9 @@ interface Line {
 type Mode =
   | { k: "cmd" }
   | { k: "name" }
-  | { k: "msg"; name: string }
-  | { k: "confirm"; name: string; msg: string }
+  | { k: "email"; name: string }
+  | { k: "msg"; name: string; email: string }
+  | { k: "confirm"; name: string; email: string; msg: string }
   | { k: "ttt"; board: Board };
 
 const TONE: Record<Tone, string> = {
@@ -34,10 +35,6 @@ const TONE: Record<Tone, string> = {
 
 const tr = (lang: Lang, pt: string, en: string) => (lang === "pt" ? pt : en);
 
-/**
- * Terminal do contato. Não há backend de e-mail: "recado" monta um mailto:
- * preenchido e abre o app de e-mail da pessoa.
- */
 export function Terminal() {
   const { lang } = useLang();
   const { engine, reduced } = usePixel();
@@ -46,6 +43,9 @@ export function Terminal() {
   const [mode, setMode] = useState<Mode>({ k: "cmd" });
   const [value, setValue] = useState("");
   const [matrix, setMatrix] = useState(false);
+  const sending = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [fallback, setFallback] = useState("");
   const nextId = useRef(0);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +98,8 @@ export function Terminal() {
         return T("visitante@raphael:~$", "guest@raphael:~$");
       case "name":
         return T("nome>", "name>");
+      case "email":
+        return "email>";
       case "msg":
         return T("recado>", "note>");
       case "confirm":
@@ -125,6 +127,7 @@ export function Terminal() {
     ]);
 
   const startNote = () => {
+    setFallback("");
     setMode({ k: "name" });
     print([[T("Vamos escrever um recado. Seu nome:", "Let's write a note. Your name:"), "accent"]]);
   };
@@ -247,8 +250,9 @@ export function Terminal() {
     print([[T("digite play para jogar de novo.", "type play to go again."), "dim"]]);
   };
 
-  const submit = (e?: FormEvent) => {
+  const submit = async (e?: FormEvent) => {
     e?.preventDefault();
+    if (sending.current) return;
     const raw = value;
     setValue("");
     print([[`${prompt} ${raw}`, "in"]]);
@@ -263,13 +267,19 @@ export function Terminal() {
       case "name": {
         const name = raw.trim();
         if (!name) return print([[T("nome vazio. tenta de novo:", "empty name. try again:"), "err"]]);
-        setMode({ k: "msg", name });
+        setMode({ k: "email", name });
+        return print([[T("Seu e-mail para resposta:", "Your reply email:"), "accent"]]);
+      }
+      case "email": {
+        const email = raw.trim();
+        if (!/^[^\s@<>,;:]+@[^\s@<>,;:]+\.[^\s@<>,;:]+$/.test(email)) return print([[T("Confira o endereço de e-mail.", "Check your email address."), "err"]]);
+        setMode({ k: "msg", name: mode.name, email });
         return print([[T("Mensagem (uma linha):", "Message (one line):"), "accent"]]);
       }
       case "msg": {
         const msg = raw.trim();
         if (!msg) return print([[T("recado vazio. escreve algo:", "empty note. write something:"), "err"]]);
-        setMode({ k: "confirm", name: mode.name, msg });
+        setMode({ k: "confirm", name: mode.name, email: mode.email, msg });
         return print([
           [`${T("Enviar para", "Send to")} ${PROFILE.email}? [Y/n]`, "accent"],
           [T("enter confirma.", "enter confirms."), "dim"],
@@ -277,13 +287,33 @@ export function Terminal() {
       }
       case "confirm": {
         const v = raw.trim().toLowerCase();
-        setMode({ k: "cmd" });
-        if (v === "" || v === "y" || v === "yes" || v === "s" || v === "sim") {
-          const subject = T(`Recado do portfólio, de ${mode.name}`, `Note from the portfolio, from ${mode.name}`);
-          const body = `${mode.msg}\n\n${mode.name}`;
-          print([[T("abrindo seu app de e-mail...", "opening your email app..."), "accent"]]);
-          window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        } else print([[T("cancelado. nada foi enviado.", "cancelled. nothing was sent."), "dim"]]);
+        if (!["", "y", "yes", "s", "sim"].includes(v)) {
+          setMode({ k: "cmd" });
+          setFallback("");
+          return print([[T("Envio cancelado.", "Send cancelled."), "dim"]]);
+        }
+        sending.current = true;
+        setPending(true);
+        setFallback("");
+        print([[T("Enviando…", "Sending…"), "dim"]]);
+        try {
+          const response = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: mode.name, email: mode.email, message: mode.msg }),
+          });
+          if (response.status !== 204) throw new Error("contact");
+          setMode({ k: "cmd" });
+          print([[T("O iCloud aceitou seu recado. Obrigado!", "iCloud accepted your note. Thank you!"), "accent"]]);
+        } catch {
+          const subject = encodeURIComponent(T("Recado pelo portfólio", "Portfolio note"));
+          const body = encodeURIComponent(`${mode.msg}\n\n${mode.name} · ${mode.email}`);
+          setFallback(`mailto:${PROFILE.email}?subject=${subject}&body=${body}`);
+          print([[T("Não consegui confirmar o envio. Enter tenta de novo, ou use o app de e-mail abaixo.", "Could not confirm sending. Press Enter to retry or use your email app below."), "err"]]);
+        } finally {
+          sending.current = false;
+          setPending(false);
+        }
         return;
       }
       case "ttt":
@@ -313,6 +343,7 @@ export function Terminal() {
   const button = (label: string, run: () => void, primary = false) => (
     <button
       type="button"
+      disabled={pending}
       onClick={() => {
         print([[`${prompt} ${label.toLowerCase()}`, "in"]]);
         run();
@@ -368,12 +399,14 @@ export function Terminal() {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="send"
-            maxLength={500}
+            disabled={pending}
+            maxLength={mode.k === "name" ? 100 : mode.k === "email" ? 254 : 500}
             // 16px evita o zoom automático do iOS ao focar
             className="absolute inset-0 h-full w-full cursor-text text-[16px] opacity-0"
           />
         </form>
 
+        {fallback && mode.k === "confirm" && <a href={fallback} className="link-u block py-3 text-sm">{T("Abrir app de e-mail com este recado", "Open this note in your email app")}</a>}
         {matrix ? <MatrixRain onDone={() => setMatrix(false)} /> : null}
       </div>
 

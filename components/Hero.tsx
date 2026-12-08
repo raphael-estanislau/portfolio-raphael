@@ -214,7 +214,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-name"
-      className="col relative pb-16 pt-[12vh] sm:pt-[16vh]"
+      className="col relative pb-2 pt-[12vh] sm:pt-[16vh]"
       data-hero-intro={intro}
     >
       <script dangerouslySetInnerHTML={{ __html: INTRO_INIT }} />
