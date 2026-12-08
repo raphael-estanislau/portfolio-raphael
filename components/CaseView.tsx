@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalCatalog } from "@/components/PortalCatalog";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLang } from "@/components/LanguageProvider";
@@ -168,6 +169,7 @@ export function CaseView({ slug }: { slug: string }) {
 
           {study.modules ? (
             <Section id="modulos" n={num("modulos")} label={ui.modules}>
+              {portalPreview && <PortalCatalog />}
               <ul className="mt-6 flex flex-wrap gap-2">
                 {study.modules.map((module) => (
                   <li key={module.href}>

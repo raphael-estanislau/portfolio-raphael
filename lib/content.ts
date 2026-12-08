@@ -55,7 +55,7 @@ export const PRINCIPLE = {
       code: "meta.consulta.estimativaIndisponivel",
     },
     {
-      project: "Oriba Intelligence",
+      project: "Marketing",
       slug: "oriba-intelligence",
       text: {
         pt: "O Net Sentiment Score é nulo quando não há menção para calcular. O Buzz aparece como indisponível em Shoulder e Haight em vez de exibir zero menções.",
@@ -327,7 +327,7 @@ export const UI: Record<
       alsoTitle: "Projeto complementar",
       alsoSubtitle: "Menor em escopo, mas continua em uso.",
       indexLede:
-        "O Portal de BI do Grupo Shoulder e três de seus módulos. Os casos mostram o problema, as decisões de engenharia e o que segue em aberto.",
+        "Da integração das fontes ao Portal de BI do Grupo Shoulder. Os casos mostram o problema, as decisões de engenharia e o que segue em aberto.",
     },
     caseUi: {
       backToIndex: "Todos os projetos",
@@ -432,7 +432,7 @@ export const UI: Record<
       alsoTitle: "Supporting project",
       alsoSubtitle: "Smaller in scope, still in use.",
       indexLede:
-        "Grupo Shoulder’s BI Portal and three of its modules. The case studies cover the problem, the engineering decisions and the work still open.",
+        "From source integrations to Grupo Shoulder’s BI Portal. The case studies cover the problem, the engineering decisions and the work still open.",
     },
     caseUi: {
       backToIndex: "All projects",

@@ -215,7 +215,7 @@ export const CASES: CaseStudy[] = [
         {
           value: PORTAL_CATALOG_COUNT,
           label: { pt: "entradas no catálogo", en: "catalog entries" },
-          note: { pt: "22 marcadas como produção, uma em homologação e uma em desenvolvimento.", en: "22 marked as production, one in acceptance testing and one in development." },
+          note: { pt: "13 módulos internos e 14 entradas para relatórios externos.", en: "13 internal modules and 14 external report entries." },
         },
         { value: "38", label: { pt: "arquivos de teste do portal no Vitest", en: "portal test files in Vitest" } },
       ],
@@ -927,14 +927,14 @@ export const CASES: CaseStudy[] = [
     slug: "oriba-intelligence",
     index: "03",
     year: "2026",
-    name: "Oriba Intelligence",
+    name: "Marketing",
     kicker: {
       pt: "Integração e evolução de arquitetura",
       en: "Integration and architectural evolution",
     },
     title: {
-      pt: "Oriba Intelligence: mercado, preços e redes sociais",
-      en: "Oriba Intelligence: market, pricing and social",
+      pt: "Marketing · Redes sociais",
+      en: "Marketing · Social media",
     },
     status: { pt: "Em produção · migração em andamento", en: "In production · migration in progress" },
     oneLine: {

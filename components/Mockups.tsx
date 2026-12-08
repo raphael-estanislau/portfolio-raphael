@@ -206,7 +206,7 @@ export function OperationsMockup({ lang }: { lang: Lang }) {
   );
 }
 
-/* ── 03 · Oriba Intelligence ──────────────────────────────────────────────
+/* ── 03 · Marketing ──────────────────────────────────────────────
    Estado por fonte e a métrica que vira travessão em vez de zero. */
 export function IntelligenceMockup({ lang }: { lang: Lang }) {
   const sources =

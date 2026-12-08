@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
             {PROFILE.name}
           </div>
           <div style={{ display: "flex" }}>
-            Copiloto de CRM · Operação omnichannel · Oriba Intelligence
+            Copiloto de CRM · Operação omnichannel · Marketing
           </div>
         </div>
       </div>
