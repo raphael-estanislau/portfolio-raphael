@@ -6,7 +6,7 @@ import { ProjectsIndex } from "@/components/ProjectsIndex";
 export const metadata: Metadata = {
   title: "Projetos · Raphael Estanislau",
   description:
-    "Estudos de caso do Portal de BI do Grupo Shoulder e dos módulos Copiloto de CRM, Operação omnichannel e Oriba Intelligence.",
+    "Estudos de caso do Portal de BI do Grupo Shoulder e dos módulos Copiloto de CRM, Operação omnichannel e Marketing.",
   alternates: { canonical: "/projetos" },
 };
 

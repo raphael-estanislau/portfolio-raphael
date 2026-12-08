@@ -48,10 +48,10 @@ export interface FeaturedProject extends Omit<ProjectCard, "metric" | "note"> {
 export const PORTAL_CASE_MODULES: { label: Bi; href: string }[] = [
   { label: { pt: "Copiloto de CRM", en: "CRM Copilot" }, href: "/projetos/copiloto-crm" },
   { label: { pt: "Operação omnichannel", en: "Omnichannel operations" }, href: "/projetos/operacao-omnichannel" },
-  { label: { pt: "Oriba Intelligence", en: "Oriba Intelligence" }, href: "/projetos/oriba-intelligence" },
+  { label: { pt: "Marketing", en: "Marketing" }, href: "/projetos/oriba-intelligence" },
 ];
 
-export const PORTAL_CATALOG_COUNT = "24";
+export const PORTAL_CATALOG_COUNT = "27";
 
 export const PORTAL_BI: FeaturedProject = {
   slug: "portal-bi",
@@ -82,6 +82,12 @@ export const PORTAL_BI: FeaturedProject = {
     en: "Pixel art preview of the portal: side rail, search and dashboard catalog",
   },
 };
+
+export const PROJECT_GROUPS = [
+  { title: { pt: "Arquitetura e integração de dados", en: "Data architecture and integration" }, slugs: ["operacao-omnichannel", "oriba-intelligence"] },
+  { title: { pt: "IA aplicada", en: "Applied AI" }, slugs: ["copiloto-crm", "voz-do-cliente"] },
+  { title: { pt: "Automação", en: "Automation" }, slugs: ["cx-reports", "orquestracao-agentes"] },
+];
 
 export const PROJECTS: ProjectCard[] = [
   {
@@ -201,7 +207,7 @@ export const PROJECTS: ProjectCard[] = [
   },
   {
     slug: "oriba-intelligence",
-    title: { pt: "Oriba Intelligence", en: "Oriba Intelligence" },
+    title: { pt: "Marketing", en: "Marketing" },
     problem: {
       pt: "Dados de redes sociais, concorrência e precificação numa plataforma só, migrando de Flask para Next.js sem quebrar o contrato no BigQuery.",
       en: "Social, competitor and pricing data in one platform, migrating from Flask to Next.js without breaking the BigQuery contract.",
@@ -224,7 +230,7 @@ export const PROJECTS: ProjectCard[] = [
 export const INVENTORY: { item: Bi; value: string; unit: Bi }[] = [
   { item: PORTAL_BI.title, value: PORTAL_CATALOG_COUNT, unit: { pt: "entradas no catálogo", en: "catalog entries" } },
   { item: { pt: "Voz do Cliente", en: "Voice of the Customer" }, value: "18.758", unit: { pt: "linhas classificadas", en: "classified rows" } },
-  { item: { pt: "Oriba Intelligence", en: "Oriba Intelligence" }, value: "332", unit: { pt: "testes no legado", en: "legacy tests" } },
+  { item: { pt: "Marketing", en: "Marketing" }, value: "332", unit: { pt: "testes no legado", en: "legacy tests" } },
   { item: { pt: "CX Reports", en: "CX Reports" }, value: "33/33", unit: { pt: "testes do Apps Script", en: "Apps Script tests" } },
   { item: { pt: "Operação omnichannel", en: "Omnichannel operations" }, value: "6", unit: { pt: "tabelas validadas", en: "validated tables" } },
   { item: { pt: "Copiloto de CRM", en: "CRM Copilot" }, value: "30 min", unit: { pt: "de cache padrão", en: "default cache" } },

@@ -69,7 +69,7 @@ function PreviewVideo({ src, label, decorative, onError }: {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     const syncPlayback = () => {
-      if (visible && !motion.matches && !userPaused.current && (!decorative || !document.hidden)) {
+      if (visible && !motion.matches && !userPaused.current && !document.hidden) {
         v.play().catch(() => setPaused(true));
       } else {
         v.pause();
@@ -77,18 +77,18 @@ function PreviewVideo({ src, label, decorative, onError }: {
     };
     const io = new IntersectionObserver(
       ([e]) => {
-        visible = e.isIntersecting;
+        visible = e.isIntersecting && e.intersectionRatio >= 0.25;
         syncPlayback();
       },
       { threshold: 0.25 },
     );
     io.observe(v);
     motion.addEventListener("change", syncPlayback);
-    if (decorative) document.addEventListener("visibilitychange", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
     return () => {
       io.disconnect();
       motion.removeEventListener("change", syncPlayback);
-      if (decorative) document.removeEventListener("visibilitychange", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
       v.pause();
     };
   }, [decorative]);
@@ -115,7 +115,7 @@ function PreviewVideo({ src, label, decorative, onError }: {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         onError={onError}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}

@@ -46,7 +46,7 @@ export function DotField() {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

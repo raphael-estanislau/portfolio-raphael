@@ -1,17 +1,18 @@
 "use client";
 
+import { PortalCatalog } from "@/components/PortalCatalog";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { ProjectPreview } from "@/components/ProjectPreview";
 import { BuiltText } from "@/components/pixel/BuiltText";
 import type { Bi } from "@/lib/content";
-import { PORTAL_BI, PROJECTS, type ProjectCard } from "@/lib/projects";
+import { PORTAL_BI, PROJECT_GROUPS, PROJECTS, type ProjectCard } from "@/lib/projects";
 
 const COPY = {
   title: { pt: "Projetos", en: "Projects" } as Bi,
   intro: {
-    pt: "O que eu construí e mantenho.",
-    en: "What I built and maintain.",
+    pt: "Construo a integração com as APIs, modelo os dados no BigQuery e desenho os painéis que os times usam para decidir.",
+    en: "I build API integrations, model the data in BigQuery and design the dashboards teams use to make decisions.",
   } as Bi,
   modules: { pt: "Módulos e fontes", en: "Modules and data sources" } as Bi,
   readCase: { pt: "Ler o estudo de caso", en: "Read the case study" } as Bi,
@@ -41,7 +42,18 @@ export function Projects({ videos }: { videos: string[] }) {
         {COPY.intro[lang]}
       </p>
 
-      {/* Destaque: o produto guarda-chuva */}
+      <ol className="mt-8 grid border border-line bg-card sm:grid-cols-3">
+        {[
+          { name: "APIs", pt: "Integro as fontes de pedidos, campanhas e tráfego. Cada uma chega com sua frequência e seu identificador.", en: "I integrate order, campaign and traffic sources, each with its own refresh cycle and identifiers." },
+          { name: "BigQuery", pt: "Valido as cargas e modelo as consultas. Um pedido, uma sessão e uma resposta de pesquisa têm unidades de análise diferentes.", en: "I validate loads and model the queries. An order, a session and a survey response each have a different unit of analysis." },
+          { name: "Portal BI", pt: "Transformo essas consultas em telas por área. A equipe parte do indicador e investiga a marca, o canal ou a loja que explica a variação.", en: "I turn queries into team dashboards. People start with a metric and drill into the brand, channel or store behind a change." },
+        ].map(step => (
+          <li key={step.name} className="border-l-2 border-accent p-5">
+            <h3 className="text-lg">{step.name}</h3>
+            <p className="read mt-2 text-sm leading-relaxed text-muted">{step[lang]}</p>
+          </li>
+        ))}
+      </ol>
       <article className="card-pixel mt-10 grid gap-6 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 lg:gap-10 lg:p-8">
         <ProjectPreview
           slug={p.slug}
@@ -64,21 +76,6 @@ export function Projects({ videos }: { videos: string[] }) {
           </dl>
           <p className="read mt-4 text-[15px] leading-relaxed text-muted">{p.audience[lang]}</p>
 
-          <p className="tag-pixel mt-6">{COPY.modules[lang]}</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {p.modules.map((m) => (
-              <li key={m.label.en}>
-                {m.href ? (
-                  <Link href={m.href} className="chip-pixel">
-                    {m.label[lang]}
-                  </Link>
-                ) : (
-                  <span className="chip-pixel">{m.label[lang]}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-
           <StackList stack={p.stack} />
           <p className="mt-5">
             <Link href={`/projetos/${p.caseSlug}`} className="link-u text-[14px]">
@@ -86,14 +83,19 @@ export function Projects({ videos }: { videos: string[] }) {
             </Link>
           </p>
         </div>
+        <div className="md:col-span-2"><PortalCatalog /></div>
       </article>
 
-      {/* Grade */}
-      <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:gap-8">
-        {PROJECTS.map((card) => (
-          <Card key={card.slug} card={card} video={has(card.slug)} />
-        ))}
-      </ul>
+      {PROJECT_GROUPS.map(group => (
+        <section key={group.title.en} className="mt-12">
+          <h3 className="tag-pixel">{group.title[lang]}</h3>
+          <ul className="mt-4 grid gap-6 md:grid-cols-2">
+            {PROJECTS.filter(card => group.slugs.includes(card.slug)).map(card => (
+              <Card key={card.slug} card={card} video={has(card.slug)} />
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <p className="mt-10">
         <Link href="/projetos" className="link-u text-[14px] md:text-[16px]">

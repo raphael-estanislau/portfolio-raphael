@@ -7,7 +7,7 @@ import { ProjectPreview } from "@/components/ProjectPreview";
 import { cardId } from "@/components/Projects";
 import { BuiltText } from "@/components/pixel/BuiltText";
 import { CASES, SIDE_PROJECT } from "@/lib/cases";
-import { PORTAL_BI, PROJECTS, type PreviewArtName } from "@/lib/projects";
+import { PORTAL_BI, PROJECT_GROUPS, PROJECTS, type PreviewArtName } from "@/lib/projects";
 
 const HOVER_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
@@ -60,8 +60,11 @@ export function ProjectsIndex({ videos }: { videos: string[] }) {
     href: `/#${cardId(project.slug)}`,
   }));
   const sections: { title: string; rows: Row[] }[] = [
-    { title: lang === "pt" ? "Estudos de caso" : "Case studies", rows: caseRows },
-    { title: lang === "pt" ? "Outros projetos" : "Other projects", rows: otherRows },
+    { title: "Business intelligence", rows: caseRows.filter(row => row.preview.slug === PORTAL_BI.slug) },
+    ...PROJECT_GROUPS.map(group => ({
+      title: group.title[lang],
+      rows: [...caseRows, ...otherRows].filter(row => group.slugs.includes(row.preview.slug)),
+    })),
     {
       title: t.work.alsoTitle,
       rows: [{
