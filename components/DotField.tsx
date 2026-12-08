@@ -46,7 +46,7 @@ export function DotField() {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+    if (!canvas) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -69,7 +69,7 @@ export function DotField() {
     let touchTimer: number | undefined;
 
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = window.matchMedia("(pointer: coarse)").matches ? 1 : Math.min(2, window.devicePixelRatio || 1);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
